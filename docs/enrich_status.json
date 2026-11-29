@@ -1,5 +1,5 @@
 {
-  "실행시각": "2026-11-29 08:46",
+  "실행시각": "2026-11-29 12:45",
   "전체기사": 31725,
   "지면": {
     "대상": 110,
@@ -15,30 +15,31 @@
   },
   "영상": {
     "대상": 501,
-    "요청": 272,
-    "영상": 180,
-    "아님": 240,
-    "판정보류": 80,
-    "오류": 1,
-    "남은대상": 81
+    "요청": 290,
+    "영상": 190,
+    "아님": 248,
+    "판정보류": 60,
+    "오류": 3,
+    "남은대상": 63
   },
   "기자명": {
-    "대상": 854,
-    "요청": 168,
-    "채움": 5,
+    "대상": 852,
+    "요청": 257,
+    "채움": 3,
     "이름없음": 0,
-    "오류": 45,
-    "차단호스트": 8,
-    "네이버바이라인없음": 110,
+    "오류": 78,
+    "차단호스트": 6,
+    "네이버바이라인없음": 170,
     "네이버진단": {
       "url": "https://n.news.naver.com/mnews/article/421/0009314240",
-      "길이": 267352,
+      "길이": 266523,
       "title": "목포서 심정지 영아…병원 16곳 문의 끝 서울 이송(종합)",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
+    "시간초과": true,
     "남은대상": 849
   },
   "출입기자": {
