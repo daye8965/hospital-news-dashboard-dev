@@ -3326,60 +3326,80 @@ function downloadCastExcel() {
 const WEEKLY_PRINT = ['조선일보','중앙일보','동아일보','매일경제','한국경제'];
 const WEEKLY_CAST  = ['KBS','SBS','MBC'];
 // 열 순서와 이름은 실적 양식 그대로 — 세브란스는 양식 표기가 '신촌세브란스병원'이다
+// 열 순서와 이름은 실적 양식 그대로 — 세브란스는 양식 표기가 '신촌세브란스병원'이다.
+// sheet는 그 병원 시트 이름으로, 보내는 파일과 글자까지 맞춘다(세브란스 시트만 '병원'이 없다)
 const WEEKLY_HOSP = [
-  {group:'아산',     label:'서울아산병원'},
-  {group:'삼성',     label:'삼성서울병원'},
-  {group:'서울대',   label:'서울대병원'},
-  {group:'세브란스', label:'신촌세브란스병원'},
+  {group:'아산',     label:'서울아산병원',     sheet:'서울아산병원'},
+  {group:'삼성',     label:'삼성서울병원',     sheet:'삼성서울병원'},
+  {group:'서울대',   label:'서울대병원',       sheet:'서울대병원'},
+  {group:'세브란스', label:'신촌세브란스병원', sheet:'신촌세브란스'},
 ];
 // 양식의 색 — 원본은 Office 2007 테마색(accent6 80% 밝게, 흰색 5% 어둡게)이라 계산해 박아 둔다
 const WEEKLY_FILL = {title:'FDEADA', head:'F3F3F3', side:'F2F2F2', total:'FFFFCC'};
 
-function weeklySummarySheet(range, sections, sel, plan = []) {
-  const rowsOf = key => {
-    const sec = sections.find(s => s.key === key);
-    if (!sec) return [];
-    return (sel ? sec.items.filter(({r}) => picked.has(rowKey(r))) : sec.items).map(x => x.r);
-  };
-  const others = rowsOf('others');
-  const tally = (rows, names) => {
-    const n = {};
-    [...names, '기타'].forEach(x => n[x] = 0);
-    rows.forEach(r => { const m = mediaOf(r); n[names.includes(m) ? m : '기타']++; });
-    return n;
-  };
-  const cols = WEEKLY_HOSP.map(h => ({
-    label: h.label,
-    print: tally(h.group === '아산' ? rowsOf('asan-print')
-      : others.filter(r => r['병원그룹'] === h.group && isReportPrint(r)), WEEKLY_PRINT),
-    cast:  tally(h.group === '아산' ? rowsOf('asan-cast')
-      : others.filter(r => r['병원그룹'] === h.group && isReportCast(r)), WEEKLY_CAST),
-  }));
+// 병원 시트의 열 — 실적 양식 그대로 B열부터다(A열은 비워 둔다).
+// 양식에 링크·'제외 추정' 칸이 없어 넣지 않는다 — 그대로 보내는 파일이기 때문이다
+const REPORT_COLS = ['순 서', '날 짜', '매 체', '보  도  내  용', '진 료 과', '이 름', '비 고'];
 
-  // 숫자 칸은 **아래 시트들을 세는 수식**으로 넣는다(2026-11-16) — 받은 뒤 시트에서
-  // 줄을 지우면 요약도 따라 줄어야 하기 때문이다. 계·합계는 전부터 수식이었다.
-  // 세는 단위는 '기사 하나 = 1'이라 `중복` 줄은 뺀다(아래 시트는 의료진 한 명이 한 줄).
-  // 아산은 신문·방송 시트가 따로라 그냥 세면 되고, **타병원은 한 시트에 섞여 있어**
-  // `구분` 칸으로 가른다 — 그래서 그 칸을 섹션과 같은 함수로 적는다(`downloadReportExcel` 참조).
-  // 시트가 없으면(기사 0건이거나 고른 게 없어 건너뛴 섹션) 수식 없이 숫자만 남긴다.
-  const sheetOf = (key, group) => plan.find(x => x.key === key && (!group || x.group === group));
-  // **머리글 줄을 꼭 빼야 한다** — `중복` 열은 머리글 글자까지 '중복'이라 열 전체(F:F)로 세면
-  // 머리글이 중복 한 줄로 잡혀 건수가 하나씩 모자란다. 그래서 2행부터 끝까지로 잡는다
-  const colRef = (x, head) => {
-    const L = XLSX.utils.encode_col(x.head.indexOf(head));
-    return `'${x.name.replace(/'/g, "''")}'!$${L}$2:$${L}$1048576`;
+// 병원 시트 하나를 만든다. blocks는 [{key, label, rows}]이고 rows의 한 줄이 여섯 칸
+// (날짜·매체·보도내용·진료과·이름·비고)이다.
+// 돌려주는 ranges는 블록별 데이터 행 범위(엑셀 1-based)로, 요약 시트의 수식이 이걸 가리킨다 —
+// 받은 뒤 줄을 지우면 엑셀이 범위를 따라 줄여 주므로 요약도 함께 줄어든다
+function reportHospSheet(title, blocks) {
+  const ws = {}, merges = [], ranges = {};
+  const line = s => ({style: s, color: {rgb: '000000'}});
+  const BD = {top: line('thin'), bottom: line('thin'), left: line('thin'), right: line('thin')};
+  const put = (r, c, v, o = {}) => {
+    const cell = {t: typeof v === 'number' ? 'n' : 's', v: v == null ? '' : v};
+    cell.s = {
+      font: {name: XL_FONT, sz: o.sz || XL_SIZE, bold: !!o.bold},
+      alignment: {horizontal: o.h || 'center', vertical: 'center'},
+      ...(o.fill ? {fill: {patternType: 'solid', fgColor: {rgb: o.fill}}} : {}),
+      ...(o.border ? {border: o.border} : {}),
+    };
+    ws[XLSX.utils.encode_cell({r, c})] = cell;
   };
-  // media가 null이면 '그 시트의 기사 전체'를 센다
-  const countIn = (x, media, kind) => {
-    if (!x) return '';
-    const M = colRef(x, '매체'), D = colRef(x, '중복'), K = colRef(x, '구분');
-    const q = media === null ? null : `"${media}"`;
-    const all = q ? `COUNTIF(${M},${q})` : `COUNTA(${M})`;
-    const dup = q ? `COUNTIFS(${M},${q},${D},"중복")` : `COUNTIF(${D},"중복")`;
-    if (!kind) return `${all}-${dup}`;
-    const cast = q ? `COUNTIFS(${M},${q},${K},"방송")` : `COUNTIF(${K},"방송")`;
-    const castDup = q ? `COUNTIFS(${M},${q},${D},"중복",${K},"방송")` : `COUNTIFS(${D},"중복",${K},"방송")`;
-    return kind === 'cast' ? `${cast}-${castDup}` : `${all}-${dup}-${cast}+${castDup}`;
+  let R = 1;
+  put(R, 1, title, {bold: true, sz: 14, h: 'left'});
+  merges.push({s: {r: R, c: 1}, e: {r: R, c: 7}});
+  R += 2;
+  blocks.forEach(blk => {
+    put(R, 1, blk.label, {bold: true, h: 'left'});
+    R++;
+    REPORT_COLS.forEach((h, i) => put(R, 1 + i, h, {bold: true, fill: WEEKLY_FILL.side, border: BD}));
+    R++;
+    // 기사가 없어도 빈 줄 두 개를 둔다 — 양식이 그렇고, 요약 수식의 범위도 있어야 한다
+    const body = blk.rows.length ? blk.rows : [null, null];
+    const first = R + 1;
+    body.forEach((row, i) => {
+      put(R, 1, row ? i + 1 : '', {border: BD});
+      for (let j = 0; j < 6; j++) put(R, 2 + j, row ? row[j] : '', {border: BD, h: j === 2 ? 'left' : 'center'});
+      R++;
+    });
+    ranges[blk.key] = [first, R];
+    R++;   // 블록 사이 빈 줄
+  });
+  ws['!ref'] = XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: R, c: 7}});
+  ws['!merges'] = merges;
+  ws['!cols'] = [{wch:1.5},{wch:6},{wch:8},{wch:16},{wch:62},{wch:18},{wch:9},{wch:7}];
+  return {ws, ranges};
+}
+
+// 1번 시트 — 홍보팀이 매주 보내는 「주요병원 주간언론실적」 표 그대로.
+// cols[j] = {label, sheet, ranges, print:{매체:건수}, cast:{…}, onlineCount}
+function weeklySummarySheet(range, cols) {
+  // 숫자 칸은 **병원 시트를 세는 수식**으로 넣는다 — 받은 뒤 줄을 지우면 요약도 따라 줄어야 한다.
+  // 세는 단위는 '기사 하나 = 1'이라 `비고`가 '중복'인 줄은 뺀다(시트는 의료진 한 명이 한 줄).
+  // 블록마다 행 범위가 정해져 있어 신문·방송이 한 시트에 있어도 섞이지 않는다.
+  // 빈 칸을 세지 않으려고 COUNTA 대신 "?*"를 쓴다 — 기사가 없는 블록도 빈 줄 두 개를 두기 때문이다
+  const ref = (sheet, col, rg) => `'${sheet.replace(/'/g, "''")}'!$${col}$${rg[0]}:$${col}$${rg[1]}`;
+  const countIn = (h, kind, media) => {
+    const rg = h.ranges && h.ranges[kind];
+    if (!rg) return '';
+    const M = ref(h.sheet, 'D', rg), B = ref(h.sheet, 'H', rg);
+    return media === null
+      ? `COUNTIF(${M},"?*")-COUNTIF(${B},"중복")`
+      : `COUNTIF(${M},"${media}")-COUNTIFS(${M},"${media}",${B},"중복")`;
   };
 
   const ws = {};
@@ -3438,25 +3458,21 @@ function weeklySummarySheet(range, sections, sel, plan = []) {
 
   // 신문 6줄(5개지 + 기타) → 계, 방송 3줄 + 기타 → 계
   const blocks = [
-    {label: '신문', row: 5, names: [...WEEKLY_PRINT, '기타'], of: h => h.print, key: 'asan-print', kind: 'print'},
-    {label: '방송', row: 12, names: [...WEEKLY_CAST, '기타'], of: h => h.cast, key: 'asan-cast', kind: 'cast'},
+    {label: '신문', row: 5,  names: [...WEEKLY_PRINT, '기타'], of: h => h.print, kind: 'print'},
+    {label: '방송', row: 12, names: [...WEEKLY_CAST,  '기타'], of: h => h.cast,  kind: 'cast'},
   ];
-  // 아산은 섹션 시트가 곧 그 종류라 가를 필요가 없고(kind 없음), 타병원은 한 시트를 구분 칸으로 가른다
-  const target = (blk, h) => h.group === '아산'
-    ? {x: sheetOf(blk.key), kind: null}
-    : {x: sheetOf('others', h.group), kind: blk.kind};
   blocks.forEach(blk => {
     put(blk.row, 1, blk.label, style(blk.row, 1));
     blk.names.forEach((name, i) => {
       const r = blk.row + i;
       put(r, 2, name, style(r, 2));
       cols.forEach((h, j) => {
-        const {x, kind} = target(blk, WEEKLY_HOSP[j]);
         const L = 'DEFG'[j];
-        // 기타 = 그 종류 전체 − 위에 이름 적힌 매체들. 지우면 따라 줄도록 뺄셈으로 둔다
-        const f = !x ? '' : name === '기타'
-          ? `${countIn(x, null, kind)}-SUM(${L}${blk.row + 1}:${L}${blk.row + blk.names.length - 1})`
-          : countIn(x, name, kind);
+        // 기타 = 그 블록 전체 − 위에 이름 적힌 매체들. 지우면 따라 줄도록 뺄셈으로 둔다
+        const whole = countIn(h, blk.kind, null);
+        const f = name === '기타'
+          ? (whole ? `${whole}-SUM(${L}${blk.row + 1}:${L}${blk.row + blk.names.length - 1})` : '')
+          : countIn(h, blk.kind, name);
         put(r, 3 + j, blk.of(h)[name], {...style(r, 3 + j), ...(f ? {f} : {})});
       });
     });
@@ -3476,9 +3492,9 @@ function weeklySummarySheet(range, sections, sel, plan = []) {
     const sum = o => Object.values(o).reduce((x, y) => x + y, 0);
     put(17, 3 + j, sum(h.print) + sum(h.cast), {...style(17, 3 + j), bold: true, f: `${L}12+${L}17`});
   });
-  const onSheet = sheetOf('asan-online');
-  put(18, 1, `* 서울아산병원 온라인 기사: ${rowsOf('asan-online').length}건`, {h: 'right',
-      ...(onSheet ? {f: `"* 서울아산병원 온라인 기사: "&(${countIn(onSheet, null, null)})&"건"`} : {})});
+  const on = countIn(cols[0], 'online', null);
+  put(18, 1, `* 서울아산병원 온라인 기사: ${cols[0].onlineCount}건`, {h: 'right',
+      ...(on ? {f: `"* 서울아산병원 온라인 기사: "&(${on})&"건"`} : {})});
 
   ws['!ref'] = XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: 19, c: 6}});
   ws['!merges'] = [
@@ -3493,76 +3509,78 @@ function weeklySummarySheet(range, sections, sel, plan = []) {
   return ws;
 }
 
+// 보고용 엑셀 — 보내는 양식 그대로 만든다(2026-11-30에 바꿨습니다).
+// 요약 + 병원 4곳 시트이고, 병원 시트 한 장 안에 '• 신문' / '• 방송(뉴스)' 블록이 차례로 들어간다.
+// 아산 시트에만 '•온라인 기사' 블록이 더 붙는다.
+// 전에는 섹션별로 시트를 쪼갰다 — 아산 신문 / 아산 방송 / 아산 온라인 / 병원별 '신문·방송'.
+// 기사가 없는 병원도 시트를 만든다 — 양식에 네 장이 늘 있어야 하기 때문이다
 function downloadReportExcel() {
   const {range, sections} = getReportSections();
-  const wb = XLSX.utils.book_new();
   const deptFill = deptFallback(sections);   // 기간 안의 다른 기사가 적어 둔 진료과로 빈 칸을 메운다
-  // 고른 기사가 있으면 그것만 담는다. 섹션 구성은 그대로 두되, 고른 게 없는 섹션은
-  // 빈 시트를 만들지 않고 건너뛴다 — 실적에 붙여 넣을 때 빈 장이 섞이면 번거롭다
-  const sel = picked.size;
-  // 시트 구성을 **먼저** 정한다(2026-11-16) — 1번 시트(요약)의 수식이 아래 시트의
-  // 이름과 열 자리를 가리키기 때문이다. 전에는 요약을 먼저 만들고 시트를 뒤에 붙였다
-  const plan = [];
-  let total = 0;
-  sections.forEach(sec => {
-    const withHosp = sec.key === 'others';
-    const online = sec.key === 'asan-online';
-    const items = sel ? sec.items.filter(({r}) => picked.has(rowKey(r))) : sec.items;
-    if (sel && !items.length) return;
-    total += items.length;
-    // 타병원은 병원마다 시트를 나눈다 — 실적도 병원별로 따로 적기 때문이다.
-    // 기사가 없는 병원은 시트를 만들지 않는다 (고른 게 없는 섹션을 건너뛰는 것과 같은 이유)
-    const groups = withHosp
-      ? REPORT_OTHER_GROUPS
-          .map(g => ({group: g, items: items.filter(({r}) => r['병원그룹'] === g)}))
-          .filter(x => x.items.length)
-          .map(x => ({...x, title: hospLabel(x.items[0].r) + ' 신문·방송'}))
-      : [{group: '아산', items, title: sec.title}];
-    groups.forEach(g => plan.push({
-      ...g, key: sec.key, withHosp, online,
-      name: g.title.replace(/[\\\/?*\[\]:]/g, '').slice(0, 31),
-      // 타병원 시트는 병원을 맨 앞에 — 병원별로 훑어 내려가는 쓰임이라 첫 열이어야 눈에 든다
-      head: [...(withHosp ? ['병원'] : []), '날짜', '매체', '보도내용', '진료과', '이름', '중복', '구분',
-             ...(online ? ['링크'] : []), '제외 추정'],
-    }));
-  });
-  // 1번 시트는 주간 실적 요약 — 홍보팀 양식 그대로. 아래 시트들을 세는 수식으로 채운다
-  addSheet(wb, weeklySummarySheet(range, sections, sel, plan), '요약', false);
-  plan.forEach(x => {
-    // 실적 양식은 의료진 한 명이 한 줄이다. 이름이 둘 이상이면 줄을 나누고 나머지 칸은
-    // 그대로 베낀 뒤, 둘째 줄부터 '중복'을 적는다 — 건수를 셀 때 두 번 세지 않으려는 표시다.
-    // 예전에는 '김철수, 이영희'처럼 한 칸에 몰아넣어서 받은 뒤 손으로 나눠야 했다
-    const body = [];
-    x.items.forEach(({r, tag}) => {
-      const lead = [
-        ...(x.withHosp ? [hospLabel(r)] : []),
+  const sel = picked.size;                   // 고른 기사가 있으면 그것만 담는다
+  const rowsOf = key => {
+    const sec = sections.find(s => s.key === key);
+    if (!sec) return [];
+    return (sel ? sec.items.filter(({r}) => picked.has(rowKey(r))) : sec.items).map(x => x.r);
+  };
+  // 실적 양식은 의료진 한 명이 한 줄이다. 이름이 둘 이상이면 줄을 나누고 나머지 칸은
+  // 그대로 베낀 뒤, 둘째 줄부터 '비고'에 중복을 적는다 — 건수를 셀 때 두 번 세지 않으려는 표시다.
+  // 이름은 글에서 뽑은 것에 AI 판정·보도자료 의료진을 보탠 것이다 (profNames 참조)
+  const lines = (rows, mark) => {
+    const out = [];
+    rows.forEach(r => {
+      const names = profNames(r);
+      if (!names.length) names.push('');
+      names.forEach((n, i) => out.push([
         mdOf(r),
         mediaOf(r),   // 면 번호는 붙이지 않는다 — 실적 양식의 매체명과 그대로 맞춰야 한다
         r['제목'] || '',
-      ];   // 진료과는 이름마다 다르므로 아래에서 이름과 함께 붙인다
-      // 타병원 시트는 신문·방송이 한 장에 섞여 있고 **요약 수식이 이 칸으로 둘을 가른다.**
-      // 그래서 섹션을 나눌 때와 같은 함수(isReportCast)를 쓴다 — 값은 전과 같다(662건 전부 일치).
-      // 아산 온라인 시트는 전처럼 '방송사 홈페이지 기사'를 가리킨다(50건)
-      const tail = [
-        (x.withHosp ? isReportCast(r) : isBroadcast(r)) ? '방송' : '',
-        ...(x.online ? [r['언론사원문'] || r['네이버링크'] || ''] : []),
-        tag,
-      ];
-      // 이름은 글에서 뽑은 것에 AI 판정·보도자료 의료진을 보탠 것 (profNames 참조)
-      const names = profNames(r);
-      if (!names.length) names.push('');   // 의료진 이름이 없으면 한 줄 그대로
-      names.forEach((n, i) => body.push([
-        ...lead,
         deptCell(r, n, deptFill),
-        n, i ? '중복' : '', ...tail]));
+        n,
+        i ? '중복' : (mark || ''),
+      ]));
     });
-    const ws = XLSX.utils.aoa_to_sheet([x.head, ...body]);
-    ws['!cols'] = x.head.map(h => ({wch: h === '보도내용' ? 60 : h === '링크' ? 50 : h === '매체' ? 18 : 10}));
-    addSheet(wb, ws, x.name);
+    return out;
+  };
+  const tally = (rows, names) => {
+    const n = {};
+    [...names, '기타'].forEach(x => n[x] = 0);
+    rows.forEach(r => { const m = mediaOf(r); n[names.includes(m) ? m : '기타']++; });
+    return n;
+  };
+
+  const others = rowsOf('others');
+  const cols = [], made = [];
+  let total = 0;
+  WEEKLY_HOSP.forEach(h => {
+    const asan = h.group === '아산';
+    const print  = asan ? rowsOf('asan-print') : others.filter(r => r['병원그룹'] === h.group && isReportPrint(r));
+    const cast   = asan ? rowsOf('asan-cast')  : others.filter(r => r['병원그룹'] === h.group && isReportCast(r));
+    const online = asan ? rowsOf('asan-online') : [];
+    total += print.length + cast.length + online.length;
+    const blocks = [
+      {key: 'print', label: '• 신문',       rows: lines(print)},
+      {key: 'cast',  label: '• 방송(뉴스)', rows: lines(cast, '뉴스')},
+      ...(asan ? [{key: 'online', label: '•온라인 기사', rows: lines(online)}] : []),
+    ];
+    const {ws, ranges} = reportHospSheet(`${h.label} 언론 실적`, blocks);
+    made.push({ws, name: h.sheet});
+    cols.push({label: h.label, sheet: h.sheet, ranges, onlineCount: online.length,
+               print: tally(print, WEEKLY_PRINT), cast: tally(cast, WEEKLY_CAST)});
   });
-  if (wb.SheetNames.length <= 1) { alert('내려받을 기사가 없습니다.'); return; }
+  if (!total) { alert('내려받을 기사가 없습니다.'); return; }
+
+  const wb = XLSX.utils.book_new();
+  addSheet(wb, weeklySummarySheet(range, cols), '요약', false);
+  made.forEach(x => addSheet(wb, x.ws, x.name, false));
+
+  // 파일 이름도 보내는 파일과 같은 꼴로 — 주요병원 주간언론실적(11.23~11.29).xlsx
+  const dot = ymd => { const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(ymd); return m ? `${+m[1]}.${+m[2]}` : null; };
+  const a = dot(range.from), b = dot(range.to);
   const picktag = sel ? `_선택${total}건` : '';
-  XLSX.writeFile(wb, `서울아산병원_보고용${picktag}_${range.from.replace('0000-00-00', '처음')}_${range.to.replace('9999-99-99', '오늘')}.xlsx`);
+  XLSX.writeFile(wb, a && b
+    ? `주요병원 주간언론실적(${a}~${b})${picktag}.xlsx`
+    : `주요병원 주간언론실적${picktag}.xlsx`);
 }
 
 // ── 매체 드릴다운 모달 ────────────────────────────────────────────────────────
