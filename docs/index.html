@@ -196,6 +196,11 @@ td{padding:10px 12px;vertical-align:top}
 /* 기사 고르기 칸 */
 .td-pick{width:26px;text-align:center;padding-left:6px;padding-right:0}
 .td-pick input{cursor:pointer;margin:0;vertical-align:middle}
+/* 줄 아무 데나 눌러도 골라진다 — 26px 체크칸만 겨누는 게 불편해서다.
+   고른 줄은 배경으로 표시한다. 체크박스 하나로는 눈에 잘 안 띈다 */
+.pick-tr{cursor:pointer}
+.pick-tr.picked{background:#eaf2fd}
+tbody tr.pick-tr.picked:hover{background:#dde9fa}
 
 /* 모달 */
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center}
@@ -1679,8 +1684,8 @@ function renderReport() {
           const hKey = Object.keys(HOSPITALS).find(k => HOSPITALS[k].group === r['병원그룹']);
           const hColor = HOSPITALS[hKey]?.color || '#444';
           const key = rowKey(r);
-          return `<tr${tag ? ' style="background:#fffafa"' : ''}>
-            <td class="td-pick"><input class="pick-row" type="checkbox" ${picked.has(key)?'checked':''} onclick="pickRow(${JSON.stringify(key).replace(/"/g,'&quot;')}, this.checked)"></td>
+          return `<tr class="pick-tr${picked.has(key)?' picked':''}"${tag ? ' style="background:#fffafa"' : ''}>
+            <td class="td-pick"><input class="pick-row" type="checkbox" ${picked.has(key)?'checked':''} onclick="pickRow(${JSON.stringify(key).replace(/"/g,'&quot;')}, this.checked, this)"></td>
             <td class="td-date">${mdOf(r)}</td>
             <td class="td-media">${mediaOf(r)}${hasPaper(r) ? `<span class="badge-paper">${r['지면']}</span>` : ''}</td>
             ${withHosp ? `<td class="td-tag"><span class="tag" style="background:${hColor}22;color:${hColor};font-weight:600">${hospLabel(r)}</span></td>` : ''}
@@ -2805,15 +2810,32 @@ const picked = new Set();
 let lastRows = [];
 function rowKey(r) { return r['언론사원문'] || r['네이버링크'] || r['제목'] || ''; }
 
-function pickRow(key, on) {
+function pickRow(key, on, el) {
   if (on) picked.add(key); else picked.delete(key);
+  if (el) el.closest('tr')?.classList.toggle('picked', on);
   updatePickUI();
 }
+
+// 줄 아무 데나 눌러도 고르기/풀기. 링크·버튼·체크박스처럼 제 할 일이 있는 것과
+// 글자를 끌어 선택한 경우는 건드리지 않는다. 머리글 줄도 제외 — 전체 고르기가
+// 실수로 켜지면 되돌리기 번거롭다
+document.addEventListener('click', e => {
+  if (e.target.closest('a, button, input, select, label, svg, [onclick]')) return;
+  const tr = e.target.closest('tr.pick-tr');
+  if (!tr || tr.closest('thead')) return;
+  if ((window.getSelection()?.toString() || '').trim()) return;
+  tr.querySelector('.td-pick input[type=checkbox]')?.click();
+});
 function pickAll(on) {
   for (const r of lastRows) { const k = rowKey(r); if (on) picked.add(k); else picked.delete(k); }
   renderCurrent();
 }
-function clearPicked() { picked.clear(); updatePickUI(); }
+function clearPicked() {
+  picked.clear();
+  // 지금 안 보이는 탭의 표에 파란 줄이 남아 있으면 돌아왔을 때 잠깐 어긋나 보인다
+  document.querySelectorAll('tr.pick-tr.picked').forEach(t => t.classList.remove('picked'));
+  updatePickUI();
+}
 
 // 버튼 글자와 머리글 체크박스를 지금 상태에 맞춘다.
 // 목록 탭이 아니면(보고용·게재율·AI) 버튼 자체를 감춘다 — 그 탭들은 각자 엑셀이 따로 있다
@@ -2858,7 +2880,7 @@ function pickReportSection(key, on) {
   if (!sec) return;
   for (const k of sec.keys) { if (on) picked.add(k); else picked.delete(k); }
   document.querySelectorAll(`#report-body [data-sec="${key}"] input.pick-row`)
-    .forEach(b => { b.checked = on; });
+    .forEach(b => { b.checked = on; b.closest('tr')?.classList.toggle('picked', on); });
   updatePickUI();
 }
 
@@ -2897,8 +2919,8 @@ function renderTable(id, rows, page, panelKey, defaultColor) {
       const media = resolveMedia(r['매체']||'', r['언론사원문']||r['네이버링크']||'');
       const paperView = panelKey === 'paper';
       const key = rowKey(r);
-      return `<tr>
-        <td class="td-pick"><input type="checkbox" ${picked.has(key)?'checked':''} onclick="pickRow(${JSON.stringify(key).replace(/"/g,'&quot;')}, this.checked)"></td>
+      return `<tr class="pick-tr${picked.has(key)?' picked':''}">
+        <td class="td-pick"><input type="checkbox" ${picked.has(key)?'checked':''} onclick="pickRow(${JSON.stringify(key).replace(/"/g,'&quot;')}, this.checked, this)"></td>
         <td class="td-date">${displayDate}</td>
         ${panelKey!=='ours'?`<td class="td-tag"><span class="tag" style="background:${color}22;color:${color};font-weight:600">${HOSPITALS[hKey]?.label||r['병원그룹']}</span></td>`:''}
         <td class="td-media">${media}${!paperView&&hasPaper(r)?`<span class="badge-paper">${r['지면']}</span>`:''}</td>
@@ -3094,7 +3116,13 @@ function onFilterChange() {
 
 ['date-from','date-to','keyword-filter','beat-only','perf-only','hide-suspect','hide-ai-out','press-zero-only'].forEach(id =>
   document.getElementById(id).addEventListener('change', onFilterChange));
-document.getElementById('search-input').addEventListener('input', onFilterChange);
+// 글자마다 다시 그리면 보고용·타병원처럼 줄이 많은 탭에서 입력이 밀린다.
+// 잠깐 멈출 때까지 기다렸다 한 번만 그린다
+let searchTimer = null;
+document.getElementById('search-input').addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(onFilterChange, 250);
+});
 
 // ── 엑셀 다운로드 ─────────────────────────────────────────────────────────────
 // 내려받는 엑셀의 기본 서식 — 나눔고딕 9pt, 가운데 정렬.
