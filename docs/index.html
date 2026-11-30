@@ -3341,15 +3341,111 @@ const WEEKLY_FILL = {title:'FDEADA', head:'F3F3F3', side:'F2F2F2', total:'FFFFCC
 // 양식에 링크·'제외 추정' 칸이 없어 넣지 않는다 — 그대로 보내는 파일이기 때문이다
 const REPORT_COLS = ['순 서', '날 짜', '매 체', '보  도  내  용', '진 료 과', '이 름', '비 고'];
 
+// ── 엑셀 눈금 끄고 내려받기 ──────────────────────────────────────────────────
+// SheetJS(xlsx-js-style)는 sheetView의 showGridLines를 아예 쓰지 않는다(묶음 파일에 그 글자가 없다).
+// 다행히 zip 항목을 압축하지 않고 그대로 넣어서(stored), 만들어진 파일 안에 시트 XML이 글자로 있다.
+// 그래서 그 한 군데에 showGridLines="0"을 끼워 넣고 zip을 다시 묶는다 —
+// 길이가 달라지므로 CRC와 크기를 새로 계산해야 한다.
+// 어디서든 어긋나면 손대지 않고 원래대로 내려받는다(눈금만 보일 뿐 파일은 멀쩡하다)
+const ZIP_CRC = (() => {
+  const t = new Int32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c;
+  }
+  return t;
+})();
+function zipCrc32(buf) {
+  let c = -1;
+  for (let i = 0; i < buf.length; i++) c = ZIP_CRC[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ -1) >>> 0;
+}
+function zipRead(buf) {
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength), out = [];
+  for (let i = 0; i + 30 <= buf.length; i++) {
+    if (!(buf[i] === 0x50 && buf[i+1] === 0x4B && buf[i+2] === 0x03 && buf[i+3] === 0x04)) continue;
+    if (dv.getUint16(i + 8, true) !== 0) return null;   // 압축돼 있으면 손대지 않는다
+    const nlen = dv.getUint16(i + 26, true), elen = dv.getUint16(i + 28, true);
+    const size = dv.getUint32(i + 22, true);
+    const start = i + 30 + nlen + elen;
+    if (start + size > buf.length) return null;
+    out.push({name: new TextDecoder().decode(buf.subarray(i + 30, i + 30 + nlen)),
+              data: buf.subarray(start, start + size)});
+    i = start + size - 1;
+  }
+  return out.length ? out : null;
+}
+function zipWrite(files) {
+  const enc = new TextEncoder(), parts = [], central = [];
+  let off = 0;
+  files.forEach(f => {
+    const name = enc.encode(f.name), crc = zipCrc32(f.data), n = f.data.length;
+    const lh = new Uint8Array(30 + name.length), lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true);
+    lv.setUint16(12, 0x0021, true);   // 1980-01-01 (0이면 '0월 0일'이라 깐깐한 도구가 싫어한다)
+    lv.setUint32(14, crc, true); lv.setUint32(18, n, true); lv.setUint32(22, n, true);
+    lv.setUint16(26, name.length, true);
+    lh.set(name, 30);
+    parts.push(lh, f.data);
+    const ch = new Uint8Array(46 + name.length), cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint16(14, 0x0021, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, n, true); cv.setUint32(24, n, true);
+    cv.setUint16(28, name.length, true); cv.setUint32(42, off, true);
+    ch.set(name, 46);
+    central.push(ch);
+    off += lh.length + n;
+  });
+  const cdSize = central.reduce((a, c) => a + c.length, 0);
+  const eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true); ev.setUint32(16, off, true);
+  const all = [...parts, ...central, eocd];
+  const out = new Uint8Array(all.reduce((a, p) => a + p.length, 0));
+  let p = 0;
+  for (const x of all) { out.set(x, p); p += x.length; }
+  return out;
+}
+function writeFileNoGridlines(wb, filename) {
+  let out = null;
+  try {
+    const files = zipRead(new Uint8Array(XLSX.write(wb, {bookType: 'xlsx', type: 'array'})));
+    if (files) {
+      const enc = new TextEncoder(), dec = new TextDecoder();
+      const hit = '<sheetView workbookViewId="0"/>';
+      let changed = false;
+      files.forEach(f => {
+        if (!/^xl\/worksheets\/sheet\d+\.xml$/.test(f.name)) return;
+        const xml = dec.decode(f.data);
+        if (!xml.includes(hit)) return;
+        f.data = enc.encode(xml.replace(hit, '<sheetView showGridLines="0" workbookViewId="0"/>'));
+        changed = true;
+      });
+      if (changed) out = zipWrite(files);
+    }
+  } catch (e) { out = null; }
+  if (!out) { XLSX.writeFile(wb, filename); return; }
+  const url = URL.createObjectURL(new Blob([out],
+    {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 // 병원 시트 하나를 만든다. blocks는 [{key, label, rows}]이고 rows의 한 줄이 여섯 칸
 // (날짜·매체·보도내용·진료과·이름·비고)이다.
+// 서식은 보내는 파일에서 그대로 읽어 왔다 — 제목 나눔고딕 14 굵게 가운데에 연한 바탕과 실선 테두리,
+// 블록 이름 10 굵게 왼쪽, 머리글 9 굵게 바탕 F3F3F3, 표 테두리는 전부 가는 점선(hair).
 // 돌려주는 ranges는 블록별 데이터 행 범위(엑셀 1-based)로, 요약 시트의 수식이 이걸 가리킨다 —
 // 받은 뒤 줄을 지우면 엑셀이 범위를 따라 줄여 주므로 요약도 함께 줄어든다
 function reportHospSheet(title, blocks) {
   const ws = {}, merges = [], ranges = {};
-  // 테두리는 전부 'hair' — 보내는 양식의 표가 가는 점선이다(그 파일도 224칸이 hair다).
-  // 'thin'으로 하면 실선이라 원본보다 굵어 보인다
   const line = s => ({style: s, color: {rgb: '000000'}});
+  // 테두리는 전부 'hair' — 보내는 양식의 표가 가는 점선이다(그 파일도 병원 시트 224칸이 hair다).
+  // 'thin'으로 하면 실선이라 원본보다 굵어 보인다
   const BD = {top: line('hair'), bottom: line('hair'), left: line('hair'), right: line('hair')};
   const put = (r, c, v, o = {}) => {
     const cell = {t: typeof v === 'number' ? 'n' : 's', v: v == null ? '' : v};
@@ -3361,14 +3457,22 @@ function reportHospSheet(title, blocks) {
     };
     ws[XLSX.utils.encode_cell({r, c})] = cell;
   };
-  let R = 1;
-  put(R, 1, title, {bold: true, sz: 14, h: 'left'});
-  merges.push({s: {r: R, c: 1}, e: {r: R, c: 7}});
-  R += 2;
+  // 제목 — B2:H2 병합. 병합한 칸도 테두리를 그려야 선이 이어지므로 빈 칸까지 모두 깐다
+  for (let c = 1; c <= 7; c++) {
+    put(1, c, '', {fill: WEEKLY_FILL.title,
+      border: {top: line('thin'), bottom: line('thin'),
+               ...(c === 1 ? {left: line('thin')} : {}), ...(c === 7 ? {right: line('thin')} : {})}});
+  }
+  put(1, 1, title, {sz: 14, bold: true, fill: WEEKLY_FILL.title,
+    border: {top: line('thin'), bottom: line('thin'), left: line('thin')}});
+  merges.push({s: {r: 1, c: 1}, e: {r: 1, c: 7}});
+
+  let R = 3;
   blocks.forEach(blk => {
-    put(R, 1, blk.label, {bold: true, h: 'left'});
+    put(R, 1, blk.label, {sz: 10, bold: true, h: 'left'});
+    merges.push({s: {r: R, c: 1}, e: {r: R, c: 7}});
     R++;
-    REPORT_COLS.forEach((h, i) => put(R, 1 + i, h, {bold: true, fill: WEEKLY_FILL.side, border: BD}));
+    REPORT_COLS.forEach((h, i) => put(R, 1 + i, h, {bold: true, fill: WEEKLY_FILL.head, border: BD}));
     R++;
     // 기사가 없어도 빈 줄 두 개를 둔다 — 양식이 그렇고, 요약 수식의 범위도 있어야 한다
     const body = blk.rows.length ? blk.rows : [null, null];
@@ -3383,7 +3487,11 @@ function reportHospSheet(title, blocks) {
   });
   ws['!ref'] = XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: R, c: 7}});
   ws['!merges'] = merges;
-  ws['!cols'] = [{wch:1.5},{wch:6},{wch:8},{wch:16},{wch:62},{wch:18},{wch:9},{wch:7}];
+  // 열 너비·행 높이도 보내는 파일에서 읽어 온 값이다
+  // SheetJS가 wch에 0.83을 더해 너비로 쓰므로 그만큼 빼서 적는다 — 그래야 원본과 같은 폭이 된다
+  ws['!cols'] = [1.66, 7.66, 9.11, 12.78, 55.11, 15.11, 8.44, 7.55].map(w => ({wch: w - 0.83}));
+  ws['!rows'] = Array.from({length: R + 1}, (_, i) =>
+    ({hpt: i === 1 ? 27.75 : i === 2 ? 20.1 : 14.25}));
   return {ws, ranges};
 }
 
@@ -3580,7 +3688,7 @@ function downloadReportExcel() {
   const dot = ymd => { const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(ymd); return m ? `${+m[1]}.${+m[2]}` : null; };
   const a = dot(range.from), b = dot(range.to);
   const picktag = sel ? `_선택${total}건` : '';
-  XLSX.writeFile(wb, a && b
+  writeFileNoGridlines(wb, a && b
     ? `주요병원 주간언론실적(${a}~${b})${picktag}.xlsx`
     : `주요병원 주간언론실적${picktag}.xlsx`);
 }
