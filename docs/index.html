@@ -3347,8 +3347,10 @@ const REPORT_COLS = ['순 서', '날 짜', '매 체', '보  도  내  용', '진
 // 받은 뒤 줄을 지우면 엑셀이 범위를 따라 줄여 주므로 요약도 함께 줄어든다
 function reportHospSheet(title, blocks) {
   const ws = {}, merges = [], ranges = {};
+  // 테두리는 전부 'hair' — 보내는 양식의 표가 가는 점선이다(그 파일도 224칸이 hair다).
+  // 'thin'으로 하면 실선이라 원본보다 굵어 보인다
   const line = s => ({style: s, color: {rgb: '000000'}});
-  const BD = {top: line('thin'), bottom: line('thin'), left: line('thin'), right: line('thin')};
+  const BD = {top: line('hair'), bottom: line('hair'), left: line('hair'), right: line('hair')};
   const put = (r, c, v, o = {}) => {
     const cell = {t: typeof v === 'number' ? 'n' : 's', v: v == null ? '' : v};
     cell.s = {
