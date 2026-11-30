@@ -1,10 +1,10 @@
 {
-  "실행시각": "2026-11-30 07:11",
+  "실행시각": "2026-11-30 09:28",
   "전체기사": 31773,
   "지면": {
-    "대상": 89,
-    "요청": 121,
-    "게재확인": 2,
+    "대상": 87,
+    "요청": 115,
+    "게재확인": 0,
     "미게재": 87,
     "오류": 0
   },
@@ -15,31 +15,32 @@
   },
   "영상": {
     "대상": 502,
-    "요청": 242,
-    "영상": 168,
-    "아님": 223,
-    "판정보류": 111,
-    "오류": 0,
-    "남은대상": 111
+    "요청": 274,
+    "영상": 182,
+    "아님": 241,
+    "판정보류": 78,
+    "오류": 1,
+    "남은대상": 79
   },
   "기자명": {
-    "대상": 900,
-    "요청": 105,
-    "채움": 43,
-    "이름없음": 7,
-    "오류": 23,
-    "차단호스트": 8,
-    "네이버바이라인없음": 24,
+    "대상": 850,
+    "요청": 293,
+    "채움": 1,
+    "이름없음": 0,
+    "오류": 81,
+    "차단호스트": 6,
+    "네이버바이라인없음": 205,
     "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/422/0000931107",
-      "길이": 286356,
-      "title": "\"코드 그레이\" 울리자 순식간에 제압…병원도 흉기난동 대응 훈련",
+      "url": "https://n.news.naver.com/mnews/article/421/0009314846",
+      "길이": 260681,
+      "title": "\"시력 잃기 전 맞춤약 닿을까\"…9살 윤아의 기다림",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
-    "남은대상": 850
+    "시간초과": true,
+    "남은대상": 849
   },
   "출입기자": {
     "결과": "대조 완료",
@@ -47,10 +48,10 @@
     "표시기사": 6698
   },
   "보도자료": {
-    "목록": 625,
-    "배포일없음": 13,
+    "목록": 626,
+    "배포일없음": 12,
     "특정매체전용": 3,
-    "기간": "2021-01-05 ~ 2026-12-07"
+    "기간": "2021-01-05 ~ 2026-12-08"
   },
   "결과": "완료"
 }
