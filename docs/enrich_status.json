@@ -1,10 +1,10 @@
 {
-  "실행시각": "2026-12-01 08:10",
-  "전체기사": 31951,
+  "실행시각": "2026-12-01 14:50",
+  "전체기사": 31953,
   "지면": {
-    "대상": 77,
-    "요청": 126,
-    "게재확인": 3,
+    "대상": 74,
+    "요청": 125,
+    "게재확인": 0,
     "미게재": 74,
     "오류": 0
   },
@@ -15,25 +15,25 @@
   },
   "영상": {
     "대상": 503,
-    "요청": 233,
-    "영상": 164,
-    "아님": 217,
-    "판정보류": 119,
-    "오류": 3,
-    "남은대상": 122
+    "요청": 256,
+    "영상": 175,
+    "아님": 230,
+    "판정보류": 97,
+    "오류": 1,
+    "남은대상": 98
   },
   "기자명": {
-    "대상": 1025,
-    "요청": 362,
-    "채움": 150,
-    "이름없음": 23,
-    "오류": 61,
+    "대상": 854,
+    "요청": 314,
+    "채움": 2,
+    "이름없음": 0,
+    "오류": 78,
     "차단호스트": 6,
-    "네이버바이라인없음": 122,
+    "네이버바이라인없음": 228,
     "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/014/0005611742",
-      "길이": 277553,
-      "title": "\"멀티발코니로 공간 활용\"… 대우건설, ‘청라 아크원 푸르지오’ 12월 4일 견본주택 개관",
+      "url": "https://n.news.naver.com/mnews/article/421/0009317138",
+      "길이": 255826,
+      "title": "루카스바이오, 출혈 방광염 치료제 희귀의약품 지정",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
@@ -44,14 +44,14 @@
   },
   "출입기자": {
     "결과": "대조 완료",
-    "명단인원": 540,
+    "명단인원": 541,
     "표시기사": 6740
   },
   "보도자료": {
-    "목록": 626,
-    "배포일없음": 12,
+    "목록": 632,
+    "배포일없음": 7,
     "특정매체전용": 3,
-    "기간": "2021-01-05 ~ 2026-12-08"
+    "기간": "2021-01-05 ~ 2026-12-23"
   },
   "결과": "완료"
 }
