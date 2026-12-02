@@ -1,11 +1,11 @@
 {
-  "실행시각": "2026-12-02 22:08",
-  "전체기사": 32155,
+  "실행시각": "2026-12-03 00:11",
+  "전체기사": 32310,
   "지면": {
-    "대상": 68,
-    "요청": 125,
-    "게재확인": 0,
-    "미게재": 68,
+    "대상": 74,
+    "요청": 118,
+    "게재확인": 4,
+    "미게재": 70,
     "오류": 0
   },
   "직접지정지면": {
@@ -14,38 +14,38 @@
     "이번에바뀐행": 0
   },
   "영상": {
-    "대상": 505,
-    "요청": 249,
-    "영상": 171,
-    "아님": 228,
-    "판정보류": 103,
-    "오류": 3,
-    "남은대상": 106
+    "대상": 507,
+    "요청": 341,
+    "영상": 208,
+    "아님": 286,
+    "판정보류": 13,
+    "오류": 0,
+    "남은대상": 13
   },
   "기자명": {
-    "대상": 877,
-    "요청": 334,
-    "채움": 14,
-    "이름없음": 1,
-    "오류": 73,
-    "차단호스트": 6,
-    "네이버바이라인없음": 238,
+    "대상": 1019,
+    "요청": 366,
+    "채움": 127,
+    "이름없음": 16,
+    "오류": 67,
+    "차단호스트": 8,
+    "네이버바이라인없음": 145,
     "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/421/0009320910",
-      "길이": 259322,
-      "title": "1형당뇨병 환우들 목소리 255만 회 공감 얻어…'당찬동행' 마무리",
+      "url": "https://n.news.naver.com/mnews/article/001/0016477036",
+      "길이": 289258,
+      "title": "2026 ELSI 포럼 '의료 AI와 인간, 공존의 조건을 묻다'",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
     "시간초과": true,
-    "남은대상": 862
+    "남은대상": 876
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 541,
-    "표시기사": 6794
+    "표시기사": 6834
   },
   "보도자료": {
     "목록": 633,
