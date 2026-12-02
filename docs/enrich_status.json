@@ -1,11 +1,11 @@
 {
-  "실행시각": "2026-12-02 07:07",
-  "전체기사": 32154,
+  "실행시각": "2026-12-02 22:08",
+  "전체기사": 32155,
   "지면": {
-    "대상": 80,
-    "요청": 126,
-    "게재확인": 13,
-    "미게재": 67,
+    "대상": 68,
+    "요청": 125,
+    "게재확인": 0,
+    "미게재": 68,
     "오류": 0
   },
   "직접지정지면": {
@@ -15,31 +15,41 @@
   },
   "영상": {
     "대상": 505,
-    "요청": 269,
-    "영상": 178,
-    "아님": 241,
-    "판정보류": 85,
-    "오류": 1,
-    "남은대상": 86
+    "요청": 249,
+    "영상": 171,
+    "아님": 228,
+    "판정보류": 103,
+    "오류": 3,
+    "남은대상": 106
   },
   "기자명": {
-    "대상": 1055,
-    "요청": 220,
-    "채움": 172,
-    "이름없음": 8,
-    "오류": 23,
-    "차단호스트": 8,
-    "네이버바이라인없음": 0,
-    "남은대상": 875
+    "대상": 877,
+    "요청": 334,
+    "채움": 14,
+    "이름없음": 1,
+    "오류": 73,
+    "차단호스트": 6,
+    "네이버바이라인없음": 238,
+    "네이버진단": {
+      "url": "https://n.news.naver.com/mnews/article/421/0009320910",
+      "길이": 259322,
+      "title": "1형당뇨병 환우들 목소리 255만 회 공감 얻어…'당찬동행' 마무리",
+      "byline_s태그": false,
+      "journalist태그": true,
+      "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
+      "jsonld_author": false
+    },
+    "시간초과": true,
+    "남은대상": 862
   },
   "출입기자": {
     "결과": "대조 완료",
-    "명단인원": 540,
+    "명단인원": 541,
     "표시기사": 6794
   },
   "보도자료": {
-    "목록": 632,
-    "배포일없음": 7,
+    "목록": 633,
+    "배포일없음": 8,
     "특정매체전용": 3,
     "기간": "2021-01-05 ~ 2026-12-23"
   },
