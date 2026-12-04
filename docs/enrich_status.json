@@ -1,5 +1,5 @@
 {
-  "실행시각": "2026-12-04 07:07",
+  "실행시각": "2026-12-04 20:33",
   "전체기사": 32472,
   "지면": {
     "대상": 80,
@@ -15,31 +15,32 @@
   },
   "영상": {
     "대상": 507,
-    "요청": 234,
-    "영상": 166,
-    "아님": 220,
-    "판정보류": 121,
-    "오류": 0,
-    "남은대상": 121
+    "요청": 281,
+    "영상": 184,
+    "아님": 249,
+    "판정보류": 73,
+    "오류": 1,
+    "남은대상": 74
   },
   "기자명": {
     "대상": 881,
-    "요청": 716,
-    "채움": 3,
+    "요청": 296,
+    "채움": 4,
     "이름없음": 1,
-    "오류": 25,
-    "차단호스트": 7,
-    "네이버바이라인없음": 679,
+    "오류": 76,
+    "차단호스트": 6,
+    "네이버바이라인없음": 209,
     "네이버진단": {
       "url": "https://n.news.naver.com/mnews/article/421/0009325338",
-      "길이": 257657,
+      "길이": 257762,
       "title": "\"혈액으로 암 찾고 AI로 이송병원 추천\"…아르파-H 중간성과",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
-    "남은대상": 877
+    "시간초과": true,
+    "남은대상": 876
   },
   "출입기자": {
     "결과": "대조 완료",
@@ -49,7 +50,7 @@
   "보도자료": {
     "목록": 633,
     "배포일없음": 8,
-    "특정매체전용": 3,
+    "특정매체전용": 4,
     "기간": "2021-01-05 ~ 2026-12-23"
   },
   "결과": "완료"
