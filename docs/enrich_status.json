@@ -1,11 +1,11 @@
 {
-  "실행시각": "2026-12-04 20:33",
-  "전체기사": 32472,
+  "실행시각": "2026-12-05 05:58",
+  "전체기사": 32685,
   "지면": {
-    "대상": 80,
-    "요청": 119,
-    "게재확인": 1,
-    "미게재": 79,
+    "대상": 92,
+    "요청": 139,
+    "게재확인": 6,
+    "미게재": 86,
     "오류": 0
   },
   "직접지정지면": {
@@ -14,38 +14,38 @@
     "이번에바뀐행": 0
   },
   "영상": {
-    "대상": 507,
-    "요청": 281,
-    "영상": 184,
-    "아님": 249,
-    "판정보류": 73,
-    "오류": 1,
-    "남은대상": 74
+    "대상": 508,
+    "요청": 235,
+    "영상": 166,
+    "아님": 221,
+    "판정보류": 121,
+    "오류": 0,
+    "남은대상": 121
   },
   "기자명": {
-    "대상": 881,
-    "요청": 296,
-    "채움": 4,
-    "이름없음": 1,
-    "오류": 76,
-    "차단호스트": 6,
-    "네이버바이라인없음": 209,
+    "대상": 1093,
+    "요청": 800,
+    "채움": 176,
+    "이름없음": 33,
+    "오류": 24,
+    "차단호스트": 7,
+    "네이버바이라인없음": 560,
     "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/421/0009325338",
-      "길이": 257762,
-      "title": "\"혈액으로 암 찾고 AI로 이송병원 추천\"…아르파-H 중간성과",
+      "url": "https://n.news.naver.com/mnews/article/449/0000369709",
+      "길이": 292239,
+      "title": "일주일 안 빤 베갯잇…변기보다 더럽다",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
-    "시간초과": true,
-    "남은대상": 876
+    "예산소진": true,
+    "남은대상": 884
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 541,
-    "표시기사": 6874
+    "표시기사": 6918
   },
   "보도자료": {
     "목록": 633,
