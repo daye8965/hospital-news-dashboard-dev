@@ -1,11 +1,11 @@
 {
-  "실행시각": "2026-12-06 12:58",
-  "전체기사": 32726,
+  "실행시각": "2026-12-07 05:57",
+  "전체기사": 32754,
   "지면": {
-    "대상": 69,
-    "요청": 119,
-    "게재확인": 0,
-    "미게재": 69,
+    "대상": 66,
+    "요청": 117,
+    "게재확인": 3,
+    "미게재": 63,
     "오류": 0
   },
   "직접지정지면": {
@@ -15,36 +15,36 @@
   },
   "영상": {
     "대상": 508,
-    "요청": 273,
-    "영상": 181,
-    "아님": 244,
-    "판정보류": 83,
+    "요청": 306,
+    "영상": 195,
+    "아님": 263,
+    "판정보류": 50,
     "오류": 0,
-    "남은대상": 83
+    "남은대상": 50
   },
   "기자명": {
-    "대상": 874,
-    "요청": 705,
-    "채움": 1,
-    "이름없음": 0,
-    "오류": 17,
+    "대상": 902,
+    "요청": 735,
+    "채움": 22,
+    "이름없음": 6,
+    "오류": 18,
     "차단호스트": 7,
-    "네이버바이라인없음": 679,
+    "네이버바이라인없음": 681,
     "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/421/0009327475",
-      "길이": 259059,
-      "title": "\"약값 아끼려다 눈 멀라\"…'스시·마라자로' 원정대의 위험한 도박",
+      "url": "https://n.news.naver.com/mnews/article/025/0003570405",
+      "길이": 272881,
+      "title": "“이때 놓치면 끔찍해집니다” 부모님 암 걸리면 해야 할 일",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
-    "남은대상": 873
+    "남은대상": 874
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 541,
-    "표시기사": 6934
+    "표시기사": 6941
   },
   "보도자료": {
     "목록": 633,
