@@ -704,7 +704,7 @@ def is_beat_reporter(row, roster):
 # **본문 영역으로 좁히는 게 핵심이다.** 페이지 전체를 정규식으로 보면 관련기사 목록과
 # <script> 안 JSON에 섞인 '[앵커]'까지 걸린다 — KBS 표본 14건이 전부 '영상'으로 나왔고,
 # 본문으로 좁히니 9건만 걸렸다(2026-10-29 확인).
-BROADCAST_NAMES = {"KBS", "SBS", "MBC", "YTN", "연합뉴스TV", "MBN", "JTBC"}
+BROADCAST_NAMES = {"KBS", "SBS", "MBC", "YTN", "연합뉴스TV", "MBN", "JTBC", "채널A"}
 VIDEO_BUDGET = int(os.environ.get("VIDEO_BUDGET", "400"))
 VIDEO_BODY_LEN = 8000
 
@@ -727,6 +727,14 @@ VIDEO_BODY_START = {
     "YTN": re.compile(r"""id=['"]CmAdContent['"][^>]*>"""),
     "MBN": re.compile(r"""id=['"]newsViewArea['"][^>]*>"""),
     "JTBC": None,
+}
+# 매체에 따라서는 본문 표지 대신 **페이지가 스스로 영상이라고 밝히는 것**을 본다.
+# 채널A는 JSON-LD에 `"@type": "VideoObject"`를 넣는다 — 수집된 25건에서 본문 표지와
+# 23건이 같았고, 갈린 2건(`[현장영상]`·`[김종석의 리포트]`)은 앵커 멘트가 없을 뿐
+# **실제 방송 꼭지**였다. 그래서 채널A는 표지가 아니라 이쪽을 믿는다.
+# 본문도 `<html><head></head><body>` 조각으로 끼워 넣는 별난 모양이라 잡기 나쁘다.
+VIDEO_PAGE_MARK = {
+    "채널A": re.compile(r'"@type"\s*:\s*"VideoObject"'),
 }
 # 표지는 매체마다 모양이 다르다 — SBS는 본문에 `&lt;앵커&gt;`로 escape돼 있고,
 # MBN은 대괄호가 아니라 `【 앵커멘트 】`·`【 기자 】`를 쓴다. 둘을 빠뜨려
@@ -755,10 +763,12 @@ def enrich_video(rows, status, deadline):
 
         media = media_label(row)
         host = re.sub(r"^https?://", "", url).split("/")[0].lower()
-        if media not in VIDEO_BODY_START or not url.startswith("http") or host in blocked_hosts:
+        page_mark = VIDEO_PAGE_MARK.get(media)
+        if (media not in VIDEO_BODY_START and page_mark is None) \
+                or not url.startswith("http") or host in blocked_hosts:
             stats["판정보류"] += 1
             continue
-        start = VIDEO_BODY_START[media]
+        start = VIDEO_BODY_START.get(media)
         if stats["요청"] >= VIDEO_BUDGET:
             stats["예산소진"] = True
             break
@@ -773,15 +783,18 @@ def enrich_video(rows, status, deadline):
         except requests.RequestException:
             stats["오류"] += 1
             continue
-        if start is None:
-            body = page or ""
+        if page_mark is not None:
+            is_video = bool(page_mark.search(page or ""))
         else:
-            match = start.search(page or "")
-            if not match:
-                stats["판정보류"] += 1   # 페이지 모양이 바뀌었다 — 함부로 '아님'으로 적지 않는다
-                continue
-            body = page[match.end(): match.end() + VIDEO_BODY_LEN]
-        is_video = bool(SCRIPT_MARK.search(html.unescape(body)))
+            if start is None:
+                body = page or ""
+            else:
+                match = start.search(page or "")
+                if not match:
+                    stats["판정보류"] += 1   # 페이지 모양이 바뀌었다 — 함부로 '아님'으로 적지 않는다
+                    continue
+                body = page[match.end(): match.end() + VIDEO_BODY_LEN]
+            is_video = bool(SCRIPT_MARK.search(html.unescape(body)))
         row["영상"] = "Y" if is_video else CHECKED_NONE
         stats["영상" if is_video else "아님"] += 1
 
