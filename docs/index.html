@@ -337,6 +337,7 @@ tbody tr.pick-tr.picked:hover{background:#dde9fa}
     <div class="notice notice-keep">📑 2026 연간 언론실적 엑셀 기준으로 모았습니다. 온라인은 <b>실적에 집계된 적 있는 매체</b>만, '제외 추정'은 6/11~9/10 대시보드 기사를 실적과 대조해 <b>제외율 85% 이상이었던 유형</b>만 표시합니다(서울아산병원 기사에만 적용, 태그에 마우스를 올리면 제외율 표시). 신문은 네이버 지면 정보로 게재가 확인된 기사만 담고, 방송은 주요 방송사 7곳 기사 중 <b>실제로 방송에 나간 꼭지</b>만 담습니다(방송모음 탭과 같은 기준). 방송사 웹 전용 기사는 방송이 아니라 온라인으로 갑니다. 한 기사가 두 섹션에 들어가지 않도록 방송은 온라인에서 뺐습니다.
       <label class="check-label" style="margin-left:8px"><input type="checkbox" id="hide-suspect"> 제외 추정 기사 숨기기</label>
       <label class="check-label" id="hide-ai-wrap" hidden style="margin-left:8px"><input type="checkbox" id="hide-ai-out"> AI 제외 기사 숨기기</label>
+      <label class="check-label" style="margin-left:8px" title="타병원 섹션은 지면이나 방송으로 확정된 기사만 담습니다. 신문에 난 게 분명한데 네이버 지면보기에 없어 빠지는 기사를 찾을 때 켜세요 — 실적에 집계되는 매체 27곳의 기사를 '지면 미확정'으로 함께 보여 줍니다"><input type="checkbox" id="show-unpaged"> 타병원 지면 미확정도 보기</label>
     </div>
     <div id="report-body"></div>
   </div>
@@ -1594,12 +1595,32 @@ function reportRange() {
 // 신문·방송 판정 — 요약 시트도 같은 기준으로 세야 해서 위로 끌어올렸다
 function isReportPrint(r) { return hasPaper(r); }
 function isReportCast(r)  { return !hasPaper(r) && isMainBroadcast(r); }
+// 타병원 실적 시트(서울대·삼성서울·세브란스)에 한 번이라도 집계된 매체 27곳.
+// `서울`은 셀이 잘린 것이라 뺐습니다(2건).
+// **기본으로는 쓰지 않습니다** — `타병원 지면 미확정도 보기`를 켤 때만 더합니다.
+// 재 보니 전부 넣으면 섹션이 782 → 4,410줄이 되고 정밀도가 29% → 6.3%로 주저앉습니다.
+// 3,628줄을 더해 실적 기사 51건을 더 건지는 셈이라(71줄에 1건) 기본값으로 둘 수 없습니다.
+// 그래도 넣어 둔 이유는, 신문에 난 게 분명한데 네이버 지면보기에 없어 빠지는 기사가
+// 실제로 있기 때문입니다 — 12/01 한국일보 `병 때문에 튀어나온 눈`(세브란스 고재상)이 그랬습니다.
+const REPORT_OTHER_MEDIA_NAMES = [
+  '서울경제','중앙일보','동아일보','조선일보','경향신문','매일경제','한국경제','국민일보',
+  '세계일보','한겨레','아시아경제','머니투데이','한국일보','파이낸셜뉴스','서울신문',
+  '내일신문','문화일보','헤럴드경제','이데일리','전자신문',
+  'KBS','YTN','연합뉴스TV','TV조선','MBN','SBS','JTBC',
+];
+let reportOtherSet = null;   // normMedia가 아래쪽에 정의돼 있어 처음 쓸 때 만든다
+function isReportOtherMedia(r) {
+  if (!reportOtherSet) reportOtherSet = new Set(REPORT_OTHER_MEDIA_NAMES.map(normMedia));
+  return reportOtherSet.has(normMedia(mediaOf(r)));
+}
 
 function getReportSections() {
   const range = reportRange();
   const hideSuspect = document.getElementById('hide-suspect').checked;
   // AI가 '실적에서 뺄 기사'로 본 것 숨기기 — 규칙(제외 추정)과 판정이 달라서 따로 둔다
   const hideAiOut = document.getElementById('hide-ai-out').checked;
+  // 타병원 섹션에 '지면 미확정 주요지'를 함께 담을지
+  const showUnpaged = document.getElementById('show-unpaged').checked;
   const base = applyFilters(allData.filter(r => r['날짜'] >= range.from && r['날짜'] <= range.to));
   // 신문 = 지면이 확인된 기사, 방송 = 주요 방송사 7곳(방송모음 탭과 같은 기준).
   // 방송을 따로 뽑았으니 온라인 섹션에서는 뺀다 — 같은 기사가 두 시트에 들어가면
@@ -1621,8 +1642,9 @@ function getReportSections() {
        items: prep(asan.filter(isCast))},
       {key:'asan-online',  title:'서울아산병원 온라인', color:HOSPITALS.asan.color,
        items: prep(asan.filter(r => !isPrint(r) && !isCast(r) && isReportOnlineMedia(r)))},
-      {key:'others',       title:'타병원 신문·방송 (삼성·서울대·세브란스)', color:'#444',
-       items: prep(base.filter(r => REPORT_OTHER_GROUPS.includes(r['병원그룹']) && (isPrint(r) || isCast(r))))},
+      {key:'others',       title:'타병원 신문·방송' + (showUnpaged ? ' + 지면 미확정' : '') + ' (삼성·서울대·세브란스)', color:'#444',
+       items: prep(base.filter(r => REPORT_OTHER_GROUPS.includes(r['병원그룹'])
+         && (isPrint(r) || isCast(r) || (showUnpaged && isReportOtherMedia(r)))))},
     ],
   };
 }
@@ -3119,7 +3141,7 @@ function onFilterChange() {
   renderCurrent();
 }
 
-['date-from','date-to','keyword-filter','beat-only','perf-only','hide-suspect','hide-ai-out','press-zero-only'].forEach(id =>
+['date-from','date-to','keyword-filter','beat-only','perf-only','hide-suspect','hide-ai-out','show-unpaged','press-zero-only'].forEach(id =>
   document.getElementById(id).addEventListener('change', onFilterChange));
 // 글자마다 다시 그리면 보고용·타병원처럼 줄이 많은 탭에서 입력이 밀린다.
 // 잠깐 멈출 때까지 기다렸다 한 번만 그린다

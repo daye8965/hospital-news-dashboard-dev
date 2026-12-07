@@ -251,9 +251,14 @@ def extract_media(orig_url, naver_url=""):
             domain = re.sub(r"https?://(www\.)?", "", url).split("/")[0].lower()
             if domain in NAVER_DOMAINS:
                 continue
-            for key, name in MEDIA_MAP.items():
-                if key in domain:
-                    return name
+            # **가장 긴 키가 이긴다** — 화면의 `mediaName()`과 같은 기준이다.
+            # 먼저 걸리는 키로 정하면 앞에 적힌 짧은 키가 남의 도메인을 먹는다:
+            # `chosun.com`이 `news.tvchosun.com`을 가로채 TV조선 기사 107건이
+            # 전부 `조선일보`로 저장돼 있었다(2026-12-07 발견).
+            # CSV에 한글 이름이 박히면 화면에서 되돌릴 수 없으므로 여기서 막아야 한다
+            best = max((k for k in MEDIA_MAP if k in domain), key=len, default=None)
+            if best:
+                return MEDIA_MAP[best]
             # 매핑 없으면 도메인 두 번째 파트 (co.kr 앞)
             parts = domain.split(".")
             if len(parts) >= 2:
