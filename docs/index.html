@@ -1463,7 +1463,7 @@ function renderPaper() {
 // (지면도 방송도 아니고 `REPORT_ONLINE_MEDIA_NAMES`에도 없어 보고용 어느 섹션에도 안 들어갔습니다).
 // EBS도 실적에는 7건 있지만 수집된 2건이 모두 타병원이고 `평생학교` 같은 교양 꼭지는
 // 네이버 뉴스에 아예 없어 넣지 않았습니다 — 넣어도 잡히는 게 없습니다.
-const BROADCAST_MEDIA_NAMES = ['KBS','SBS','MBC','YTN','연합뉴스TV','MBN','JTBC','채널A'];
+const BROADCAST_MEDIA_NAMES = ['KBS','SBS','MBC','YTN','연합뉴스TV','MBN','JTBC','채널A','TV조선'];
 let broadcastSet = null;   // normMedia가 아래쪽에 정의돼 있어 처음 쓸 때 만든다
 function isBroadcastMedia(r) {
   if (!broadcastSet) broadcastSet = new Set(BROADCAST_MEDIA_NAMES.map(normMedia));

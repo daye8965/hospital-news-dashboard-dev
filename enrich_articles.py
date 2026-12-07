@@ -704,7 +704,7 @@ def is_beat_reporter(row, roster):
 # **본문 영역으로 좁히는 게 핵심이다.** 페이지 전체를 정규식으로 보면 관련기사 목록과
 # <script> 안 JSON에 섞인 '[앵커]'까지 걸린다 — KBS 표본 14건이 전부 '영상'으로 나왔고,
 # 본문으로 좁히니 9건만 걸렸다(2026-10-29 확인).
-BROADCAST_NAMES = {"KBS", "SBS", "MBC", "YTN", "연합뉴스TV", "MBN", "JTBC", "채널A"}
+BROADCAST_NAMES = {"KBS", "SBS", "MBC", "YTN", "연합뉴스TV", "MBN", "JTBC", "채널A", "TV조선"}
 VIDEO_BUDGET = int(os.environ.get("VIDEO_BUDGET", "400"))
 VIDEO_BODY_LEN = 8000
 
@@ -727,6 +727,10 @@ VIDEO_BODY_START = {
     "YTN": re.compile(r"""id=['"]CmAdContent['"][^>]*>"""),
     "MBN": re.compile(r"""id=['"]newsViewArea['"][^>]*>"""),
     "JTBC": None,
+    # TV조선도 전체를 본다 — 수집된 107건을 모두 받아 재 보니 21건만 표지가 걸렸고
+    # (온열질환·폭염·로봇수술 리포트, `[100세 처방전]`, `[포커스]`, 흉기 난동 등)
+    # 안 걸린 86건은 보도자료·웹 기사였다. 관련기사 목록으로 새지 않는다.
+    "TV조선": None,
 }
 # 매체에 따라서는 본문 표지 대신 **페이지가 스스로 영상이라고 밝히는 것**을 본다.
 # 채널A는 JSON-LD에 `"@type": "VideoObject"`를 넣는다 — 수집된 25건에서 본문 표지와
