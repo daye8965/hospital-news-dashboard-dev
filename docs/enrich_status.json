@@ -1,11 +1,11 @@
 {
-  "실행시각": "2026-12-07 13:17",
-  "전체기사": 32754,
+  "실행시각": "2026-12-08 05:58",
+  "전체기사": 33014,
   "지면": {
-    "대상": 63,
-    "요청": 115,
-    "게재확인": 0,
-    "미게재": 63,
+    "대상": 81,
+    "요청": 128,
+    "게재확인": 9,
+    "미게재": 72,
     "오류": 0
   },
   "직접지정지면": {
@@ -14,33 +14,42 @@
     "이번에바뀐행": 0
   },
   "영상": {
-    "대상": 640,
-    "요청": 256,
-    "영상": 134,
-    "아님": 193,
-    "판정보류": 36,
-    "오류": 21,
-    "시간초과": true,
-    "남은대상": 313
+    "대상": 651,
+    "요청": 400,
+    "영상": 212,
+    "아님": 342,
+    "판정보류": 96,
+    "오류": 0,
+    "예산소진": true,
+    "남은대상": 97
   },
   "기자명": {
-    "대상": 874,
-    "요청": 0,
-    "채움": 0,
-    "이름없음": 0,
-    "오류": 0,
-    "차단호스트": 0,
-    "네이버바이라인없음": 0,
+    "대상": 1134,
+    "요청": 434,
+    "채움": 228,
+    "이름없음": 21,
+    "오류": 44,
+    "차단호스트": 6,
+    "네이버바이라인없음": 135,
+    "네이버진단": {
+      "url": "https://n.news.naver.com/mnews/article/032/0003487520",
+      "길이": 263633,
+      "title": "“취약계층 환아들 위해 써달라” 가수 박진영, 올해도 10억 기부",
+      "byline_s태그": false,
+      "journalist태그": true,
+      "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
+      "jsonld_author": false
+    },
     "시간초과": true,
-    "남은대상": 874
+    "남은대상": 885
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 541,
-    "표시기사": 6987
+    "표시기사": 7042
   },
   "보도자료": {
-    "목록": 633,
+    "목록": 634,
     "배포일없음": 9,
     "특정매체전용": 4,
     "기간": "2021-01-05 ~ 2026-12-23"
