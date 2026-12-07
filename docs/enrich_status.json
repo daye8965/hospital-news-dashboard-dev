@@ -1,5 +1,5 @@
 {
-  "실행시각": "2026-12-07 09:23",
+  "실행시각": "2026-12-07 13:17",
   "전체기사": 32754,
   "지면": {
     "대상": 63,
@@ -14,31 +14,24 @@
     "이번에바뀐행": 0
   },
   "영상": {
-    "대상": 159,
-    "요청": 147,
-    "영상": 33,
-    "아님": 106,
-    "판정보류": 20,
-    "오류": 0,
-    "남은대상": 20
+    "대상": 640,
+    "요청": 256,
+    "영상": 134,
+    "아님": 193,
+    "판정보류": 36,
+    "오류": 21,
+    "시간초과": true,
+    "남은대상": 313
   },
   "기자명": {
     "대상": 874,
-    "요청": 705,
+    "요청": 0,
     "채움": 0,
     "이름없음": 0,
-    "오류": 18,
-    "차단호스트": 7,
-    "네이버바이라인없음": 679,
-    "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/421/0009327475",
-      "길이": 259168,
-      "title": "\"약값 아끼려다 눈 멀라\"…'스시·마라자로' 원정대의 위험한 도박",
-      "byline_s태그": false,
-      "journalist태그": true,
-      "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
-      "jsonld_author": false
-    },
+    "오류": 0,
+    "차단호스트": 0,
+    "네이버바이라인없음": 0,
+    "시간초과": true,
     "남은대상": 874
   },
   "출입기자": {
@@ -48,7 +41,7 @@
   },
   "보도자료": {
     "목록": 633,
-    "배포일없음": 8,
+    "배포일없음": 9,
     "특정매체전용": 4,
     "기간": "2021-01-05 ~ 2026-12-23"
   },
