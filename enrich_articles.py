@@ -84,10 +84,10 @@ class Blocked(Exception):
     """접근 차단(403/429) — 이번 실행에서 해당 호스트 요청을 멈춘다"""
 
 
-def fetch(url):
+def fetch(url, timeout=15):
     """200이면 본문, 그 밖의 응답이면 None. 차단 응답은 Blocked"""
     time.sleep(REQUEST_DELAY)
-    resp = SESSION.get(url, timeout=15)
+    resp = SESSION.get(url, timeout=timeout)
     if resp.status_code in (403, 429):
         raise Blocked(f"{resp.status_code} {url}")
     if resp.status_code != 200:
@@ -774,14 +774,25 @@ def enrich_video(rows, status, deadline):
             break
 
         stats["요청"] += 1
-        try:
-            page = fetch(url)
-        except Blocked:
-            blocked_hosts.add(host)
-            stats["판정보류"] += 1       # 비워 두고 다음 실행에서 다시 본다
-            continue
-        except requests.RequestException:
-            stats["오류"] += 1
+        # 느린 곳이 있어 한 번 더 시도한다 — 채널A가 15초 안에 못 끝나 21건이 통째로
+        # '오류'로 떨어졌다(2026-12-07). 차단(403/429)은 다시 시도해도 같으므로 바로 접는다
+        page = None
+        for attempt in range(2):
+            try:
+                page = fetch(url, timeout=15 if attempt == 0 else 40)
+                break
+            except Blocked:
+                blocked_hosts.add(host)
+                stats["판정보류"] += 1    # 비워 두고 다음 실행에서 다시 본다
+                page = ...               # 바깥에서 '건너뜀'을 가리는 표시
+                break
+            except requests.RequestException:
+                if attempt:
+                    stats["오류"] += 1
+                    page = ...
+                else:
+                    time.sleep(2)
+        if page is ...:
             continue
         if page_mark is not None:
             is_video = bool(page_mark.search(page or ""))
