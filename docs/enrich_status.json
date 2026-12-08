@@ -1,5 +1,5 @@
 {
-  "실행시각": "2026-12-08 13:26",
+  "실행시각": "2026-12-08 15:09",
   "전체기사": 33019,
   "지면": {
     "대상": 74,
@@ -15,37 +15,29 @@
   },
   "영상": {
     "대상": 651,
-    "요청": 391,
-    "영상": 208,
-    "아님": 337,
-    "판정보류": 106,
-    "오류": 0,
-    "남은대상": 106
+    "요청": 263,
+    "영상": 133,
+    "아님": 203,
+    "판정보류": 38,
+    "오류": 21,
+    "시간초과": true,
+    "남은대상": 315
   },
   "기자명": {
     "대상": 890,
-    "요청": 251,
-    "채움": 5,
+    "요청": 0,
+    "채움": 0,
     "이름없음": 0,
-    "오류": 75,
-    "차단호스트": 7,
-    "네이버바이라인없음": 164,
-    "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/215/0001275318",
-      "길이": 280953,
-      "title": "동아ST, 의료 IT기업 도우와 맞손…의료기관 대상 AI 설루션 보급",
-      "byline_s태그": false,
-      "journalist태그": true,
-      "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
-      "jsonld_author": false
-    },
+    "오류": 0,
+    "차단호스트": 0,
+    "네이버바이라인없음": 0,
     "시간초과": true,
-    "남은대상": 885
+    "남은대상": 890
   },
   "출입기자": {
     "결과": "대조 완료",
-    "명단인원": 542,
-    "표시기사": 7044
+    "명단인원": 541,
+    "표시기사": 7042
   },
   "보도자료": {
     "목록": 635,
