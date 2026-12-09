@@ -1,11 +1,11 @@
 {
-  "실행시각": "2026-12-09 05:58",
-  "전체기사": 33197,
+  "실행시각": "2026-12-09 10:20",
+  "전체기사": 33201,
   "지면": {
-    "대상": 64,
+    "대상": 61,
     "요청": 117,
-    "게재확인": 4,
-    "미게재": 60,
+    "게재확인": 0,
+    "미게재": 61,
     "오류": 0
   },
   "직접지정지면": {
@@ -23,29 +23,29 @@
     "남은대상": 122
   },
   "기자명": {
-    "대상": 1068,
-    "요청": 468,
-    "채움": 159,
-    "이름없음": 17,
-    "오류": 62,
+    "대상": 899,
+    "요청": 378,
+    "채움": 11,
+    "이름없음": 2,
+    "오류": 67,
     "차단호스트": 7,
-    "네이버바이라인없음": 222,
+    "네이버바이라인없음": 291,
     "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/003/0014371185",
-      "길이": 250736,
-      "title": "발언하는 현수엽 차관",
+      "url": "https://n.news.naver.com/mnews/article/003/0014371187",
+      "길이": 250965,
+      "title": "의료정보보호 협의체 회의 발언하는 현수엽 차관",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
     "시간초과": true,
-    "남은대상": 892
+    "남은대상": 886
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 542,
-    "표시기사": 7093
+    "표시기사": 7099
   },
   "보도자료": {
     "목록": 635,
