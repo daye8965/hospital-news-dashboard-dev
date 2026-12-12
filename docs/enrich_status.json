@@ -1,5 +1,5 @@
 {
-  "실행시각": "2026-12-12 16:44",
+  "실행시각": "2026-12-12 18:46",
   "전체기사": 33740,
   "지면": {
     "대상": 71,
@@ -15,38 +15,29 @@
   },
   "영상": {
     "대상": 662,
-    "요청": 400,
-    "영상": 206,
-    "아님": 340,
-    "판정보류": 89,
-    "오류": 0,
-    "예산소진": true,
-    "남은대상": 116
+    "요청": 252,
+    "영상": 132,
+    "아님": 197,
+    "판정보류": 56,
+    "오류": 21,
+    "시간초과": true,
+    "남은대상": 333
   },
   "기자명": {
-    "대상": 1071,
-    "요청": 461,
-    "채움": 149,
-    "이름없음": 18,
-    "오류": 56,
-    "차단호스트": 7,
-    "네이버바이라인없음": 231,
-    "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/422/0000935448",
-      "길이": 278790,
-      "title": "[DM왔어요] '치이카와' 사러 새벽부터 대기…중고 시장에 웃돈 되팔이까지",
-      "byline_s태그": false,
-      "journalist태그": true,
-      "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
-      "jsonld_author": false
-    },
+    "대상": 912,
+    "요청": 0,
+    "채움": 0,
+    "이름없음": 0,
+    "오류": 0,
+    "차단호스트": 0,
+    "네이버바이라인없음": 0,
     "시간초과": true,
-    "남은대상": 904
+    "남은대상": 912
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 543,
-    "표시기사": 7221
+    "표시기사": 7219
   },
   "보도자료": {
     "목록": 635,
