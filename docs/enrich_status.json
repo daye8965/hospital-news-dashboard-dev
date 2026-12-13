@@ -1,11 +1,11 @@
 {
-  "실행시각": "2026-12-13 19:00",
-  "전체기사": 33765,
+  "실행시각": "2026-12-14 05:58",
+  "전체기사": 33807,
   "지면": {
-    "대상": 62,
-    "요청": 105,
-    "게재확인": 0,
-    "미게재": 62,
+    "대상": 48,
+    "요청": 99,
+    "게재확인": 2,
+    "미게재": 46,
     "오류": 0
   },
   "직접지정지면": {
@@ -14,39 +14,37 @@
     "이번에바뀐행": 0
   },
   "영상": {
-    "대상": 662,
-    "요청": 400,
-    "영상": 214,
-    "아님": 327,
-    "판정보류": 47,
+    "대상": 663,
+    "요청": 380,
+    "영상": 207,
+    "아님": 331,
+    "판정보류": 125,
     "오류": 0,
-    "예산소진": true,
-    "남은대상": 121
+    "남은대상": 125
   },
   "기자명": {
-    "대상": 906,
-    "요청": 353,
-    "채움": 2,
-    "이름없음": 0,
-    "오류": 75,
-    "차단호스트": 6,
-    "네이버바이라인없음": 270,
+    "대상": 948,
+    "요청": 132,
+    "채움": 37,
+    "이름없음": 4,
+    "오류": 43,
+    "차단호스트": 10,
+    "네이버바이라인없음": 38,
     "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/421/0009341327",
-      "길이": 268261,
-      "title": "한준호 '골수 기증' 논란…조혈모세포 기증·성분헌혈 어떻게 다른가",
+      "url": "https://n.news.naver.com/mnews/article/015/0005365114",
+      "길이": 283245,
+      "title": "지니너스 \"내년 첫 항암제 기술이전 목표\"",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
-    "시간초과": true,
-    "남은대상": 904
+    "남은대상": 907
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 543,
-    "표시기사": 7227
+    "표시기사": 7240
   },
   "보도자료": {
     "목록": 635,
