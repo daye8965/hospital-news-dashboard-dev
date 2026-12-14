@@ -1,10 +1,10 @@
 {
-  "실행시각": "2026-12-14 05:58",
+  "실행시각": "2026-12-14 14:42",
   "전체기사": 33807,
   "지면": {
-    "대상": 48,
-    "요청": 99,
-    "게재확인": 2,
+    "대상": 46,
+    "요청": 96,
+    "게재확인": 0,
     "미게재": 46,
     "오류": 0
   },
@@ -15,36 +15,38 @@
   },
   "영상": {
     "대상": 663,
-    "요청": 380,
+    "요청": 400,
     "영상": 207,
-    "아님": 331,
-    "판정보류": 125,
+    "아님": 339,
+    "판정보류": 91,
     "오류": 0,
-    "남은대상": 125
+    "예산소진": true,
+    "남은대상": 117
   },
   "기자명": {
-    "대상": 948,
-    "요청": 132,
-    "채움": 37,
-    "이름없음": 4,
-    "오류": 43,
-    "차단호스트": 10,
-    "네이버바이라인없음": 38,
+    "대상": 907,
+    "요청": 291,
+    "채움": 3,
+    "이름없음": 0,
+    "오류": 72,
+    "차단호스트": 6,
+    "네이버바이라인없음": 210,
     "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/015/0005365114",
-      "길이": 283245,
-      "title": "지니너스 \"내년 첫 항암제 기술이전 목표\"",
+      "url": "https://n.news.naver.com/mnews/article/421/0009341822",
+      "길이": 257263,
+      "title": "[100세건강] 중년 여성 괴롭히는 갱년기…증상 따라 치료 제각각",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
-    "남은대상": 907
+    "시간초과": true,
+    "남은대상": 904
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 543,
-    "표시기사": 7240
+    "표시기사": 7241
   },
   "보도자료": {
     "목록": 635,
