@@ -1,10 +1,10 @@
 {
-  "실행시각": "2026-12-16 01:49",
-  "전체기사": 34604,
+  "실행시각": "2026-12-16 16:23",
+  "전체기사": 34621,
   "지면": {
-    "대상": 94,
-    "요청": 114,
-    "게재확인": 11,
+    "대상": 85,
+    "요청": 112,
+    "게재확인": 2,
     "미게재": 83,
     "오류": 0
   },
@@ -14,36 +14,44 @@
     "이번에바뀐행": 0
   },
   "영상": {
-    "대상": 674,
-    "요청": 271,
-    "영상": 139,
-    "아님": 216,
-    "판정보류": 65,
-    "오류": 22,
-    "시간초과": true,
-    "남은대상": 319
+    "대상": 675,
+    "요청": 393,
+    "영상": 213,
+    "아님": 341,
+    "판정보류": 121,
+    "오류": 0,
+    "남은대상": 121
   },
   "기자명": {
-    "대상": 1367,
-    "요청": 0,
-    "채움": 0,
-    "이름없음": 0,
-    "오류": 0,
-    "차단호스트": 0,
-    "네이버바이라인없음": 0,
+    "대상": 1384,
+    "요청": 613,
+    "채움": 421,
+    "이름없음": 30,
+    "오류": 34,
+    "차단호스트": 6,
+    "네이버바이라인없음": 119,
+    "네이버진단": {
+      "url": "https://n.news.naver.com/mnews/article/437/0000525738",
+      "길이": 294877,
+      "title": "독감환자 최다 찍었는데…\"아직 정점 안 왔다\" 백신 권고",
+      "byline_s태그": false,
+      "journalist태그": true,
+      "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
+      "jsonld_author": false
+    },
     "시간초과": true,
-    "남은대상": 1367
+    "남은대상": 933
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 541,
-    "표시기사": 7267
+    "표시기사": 7336
   },
   "보도자료": {
-    "목록": 636,
-    "배포일없음": 11,
+    "목록": 637,
+    "배포일없음": 12,
     "특정매체전용": 4,
-    "기간": "2021-01-05 ~ 2026-12-28"
+    "기간": "2021-01-05 ~ 2026-12-29"
   },
   "결과": "완료"
 }
