@@ -1,5 +1,5 @@
 {
-  "실행시각": "2026-12-16 17:43",
+  "실행시각": "2026-12-16 19:12",
   "전체기사": 34621,
   "지면": {
     "대상": 84,
@@ -15,29 +15,37 @@
   },
   "영상": {
     "대상": 675,
-    "요청": 134,
-    "영상": 71,
-    "아님": 97,
-    "판정보류": 39,
-    "오류": 24,
-    "시간초과": true,
-    "남은대상": 507
+    "요청": 387,
+    "영상": 210,
+    "아님": 338,
+    "판정보류": 127,
+    "오류": 0,
+    "남은대상": 127
   },
   "기자명": {
     "대상": 948,
-    "요청": 0,
-    "채움": 0,
-    "이름없음": 0,
-    "오류": 0,
-    "차단호스트": 0,
-    "네이버바이라인없음": 0,
+    "요청": 259,
+    "채움": 17,
+    "이름없음": 4,
+    "오류": 69,
+    "차단호스트": 7,
+    "네이버바이라인없음": 162,
+    "네이버진단": {
+      "url": "https://n.news.naver.com/mnews/article/215/0001276302",
+      "길이": 279285,
+      "title": "6개 삼성 계열사에 \"기본급 300% 쏜다\"…이재용, 연말 '통 큰 선물'",
+      "byline_s태그": false,
+      "journalist태그": true,
+      "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
+      "jsonld_author": false
+    },
     "시간초과": true,
-    "남은대상": 948
+    "남은대상": 927
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 541,
-    "표시기사": 7335
+    "표시기사": 7337
   },
   "보도자료": {
     "목록": 637,
