@@ -1,11 +1,11 @@
 {
-  "실행시각": "2026-12-17 12:16",
-  "전체기사": 34833,
+  "실행시각": "2026-12-18 04:46",
+  "전체기사": 35061,
   "지면": {
-    "대상": 100,
-    "요청": 125,
-    "게재확인": 0,
-    "미게재": 100,
+    "대상": 111,
+    "요청": 130,
+    "게재확인": 3,
+    "미게재": 108,
     "오류": 0
   },
   "직접지정지면": {
@@ -14,33 +14,42 @@
     "이번에바뀐행": 0
   },
   "영상": {
-    "대상": 677,
-    "요청": 115,
-    "영상": 61,
-    "아님": 85,
-    "판정보류": 59,
-    "오류": 24,
-    "시간초과": true,
-    "남은대상": 531
+    "대상": 680,
+    "요청": 400,
+    "영상": 211,
+    "아님": 338,
+    "판정보류": 100,
+    "오류": 0,
+    "예산소진": true,
+    "남은대상": 131
   },
   "기자명": {
-    "대상": 939,
-    "요청": 0,
-    "채움": 0,
-    "이름없음": 0,
-    "오류": 0,
-    "차단호스트": 0,
-    "네이버바이라인없음": 0,
+    "대상": 1167,
+    "요청": 490,
+    "채움": 206,
+    "이름없음": 21,
+    "오류": 47,
+    "차단호스트": 9,
+    "네이버바이라인없음": 207,
+    "네이버진단": {
+      "url": "https://n.news.naver.com/mnews/article/055/0001411322",
+      "길이": 264504,
+      "title": "확진 안 돼도 '획기적'…혈액검사 암 진단 키트 원리는?",
+      "byline_s태그": false,
+      "journalist태그": true,
+      "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
+      "jsonld_author": false
+    },
     "시간초과": true,
-    "남은대상": 939
+    "남은대상": 940
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 541,
-    "표시기사": 7371
+    "표시기사": 7421
   },
   "보도자료": {
-    "목록": 637,
+    "목록": 638,
     "배포일없음": 12,
     "특정매체전용": 4,
     "기간": "2021-01-05 ~ 2026-12-29"
