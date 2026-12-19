@@ -1,10 +1,10 @@
 {
-  "실행시각": "2026-12-20 04:08",
+  "실행시각": "2026-12-20 06:29",
   "전체기사": 35270,
   "지면": {
-    "대상": 53,
-    "요청": 106,
-    "게재확인": 3,
+    "대상": 50,
+    "요청": 100,
+    "게재확인": 0,
     "미게재": 50,
     "오류": 0
   },
@@ -17,29 +17,30 @@
     "대상": 682,
     "요청": 400,
     "영상": 210,
-    "아님": 336,
-    "판정보류": 83,
+    "아님": 340,
+    "판정보류": 95,
     "오류": 0,
     "예산소진": true,
-    "남은대상": 136
+    "남은대상": 132
   },
   "기자명": {
-    "대상": 977,
-    "요청": 306,
-    "채움": 28,
-    "이름없음": 8,
-    "오류": 52,
-    "차단호스트": 9,
-    "네이버바이라인없음": 209,
+    "대상": 941,
+    "요청": 385,
+    "채움": 0,
+    "이름없음": 0,
+    "오류": 73,
+    "차단호스트": 7,
+    "네이버바이라인없음": 305,
     "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/079/0004222009",
-      "길이": 279603,
-      "title": "예순아홉에 떠난 연극계 거장 윤석화, 오늘(19일) 1주기",
+      "url": "https://n.news.naver.com/mnews/article/421/0009353394",
+      "길이": 257198,
+      "title": "현대바이오, 페니트리움 치료목적 사용승인 신청…최대 24명 대상",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
+    "시간초과": true,
     "남은대상": 941
   },
   "출입기자": {
