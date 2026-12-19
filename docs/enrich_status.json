@@ -1,5 +1,5 @@
 {
-  "실행시각": "2026-12-19 07:12",
+  "실행시각": "2026-12-19 11:14",
   "전체기사": 35244,
   "지면": {
     "대상": 90,
@@ -15,37 +15,38 @@
   },
   "영상": {
     "대상": 682,
-    "요청": 394,
-    "영상": 213,
-    "아님": 343,
-    "판정보류": 126,
+    "요청": 400,
+    "영상": 208,
+    "아님": 344,
+    "판정보류": 112,
     "오류": 0,
-    "남은대상": 126
+    "예산소진": true,
+    "남은대상": 130
   },
   "기자명": {
-    "대상": 1124,
-    "요청": 426,
-    "채움": 158,
-    "이름없음": 19,
-    "오류": 52,
+    "대상": 953,
+    "요청": 385,
+    "채움": 7,
+    "이름없음": 1,
+    "오류": 72,
     "차단호스트": 8,
-    "네이버바이라인없음": 188,
+    "네이버바이라인없음": 297,
     "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/052/0002448908",
-      "길이": 301345,
-      "title": "[메디컬 인사이트 167회] 피할 수 없는 노화의 신호 '노안'",
+      "url": "https://n.news.naver.com/mnews/article/421/0009353394",
+      "길이": 256639,
+      "title": "현대바이오, 페니트리움 치료목적 사용승인 신청…최대 24명 대상",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
     "시간초과": true,
-    "남은대상": 947
+    "남은대상": 945
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 541,
-    "표시기사": 7453
+    "표시기사": 7454
   },
   "보도자료": {
     "목록": 638,
