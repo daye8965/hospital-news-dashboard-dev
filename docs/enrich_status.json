@@ -1,11 +1,11 @@
 {
-  "실행시각": "2026-12-21 11:09",
-  "전체기사": 35314,
+  "실행시각": "2026-12-22 05:58",
+  "전체기사": 35504,
   "지면": {
-    "대상": 38,
-    "요청": 91,
-    "게재확인": 0,
-    "미게재": 38,
+    "대상": 53,
+    "요청": 111,
+    "게재확인": 7,
+    "미게재": 46,
     "오류": 0
   },
   "직접지정지면": {
@@ -14,44 +14,45 @@
     "이번에바뀐행": 0
   },
   "영상": {
-    "대상": 683,
-    "요청": 399,
-    "영상": 216,
-    "아님": 345,
-    "판정보류": 122,
+    "대상": 687,
+    "요청": 400,
+    "영상": 212,
+    "아님": 337,
+    "판정보류": 88,
     "오류": 0,
-    "남은대상": 122
+    "예산소진": true,
+    "남은대상": 138
   },
   "기자명": {
-    "대상": 985,
-    "요청": 338,
-    "채움": 40,
-    "이름없음": 5,
-    "오류": 69,
+    "대상": 1130,
+    "요청": 426,
+    "채움": 174,
+    "이름없음": 14,
+    "오류": 48,
     "차단호스트": 7,
-    "네이버바이라인없음": 217,
+    "네이버바이라인없음": 183,
     "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/020/0003771123",
-      "길이": 281252,
-      "title": "[사설]38년 시범 사업만 하던 비대면 진료 시작… ‘흑역사’ 끝내야",
+      "url": "https://n.news.naver.com/mnews/article/421/0009356284",
+      "길이": 256807,
+      "title": "미세먼지 예보했더니 응급의료 이용 2%↓…年 1000억 절감",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
     "시간초과": true,
-    "남은대상": 940
+    "남은대상": 942
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 541,
-    "표시기사": 7466
+    "표시기사": 7523
   },
   "보도자료": {
-    "목록": 638,
+    "목록": 639,
     "배포일없음": 12,
     "특정매체전용": 4,
-    "기간": "2021-01-05 ~ 2026-12-29"
+    "기간": "2021-01-05 ~ 2027-01-18"
   },
   "결과": "완료"
 }
