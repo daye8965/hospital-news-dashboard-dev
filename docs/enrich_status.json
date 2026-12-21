@@ -1,10 +1,10 @@
 {
-  "실행시각": "2026-12-21 06:46",
+  "실행시각": "2026-12-21 11:09",
   "전체기사": 35314,
   "지면": {
-    "대상": 40,
-    "요청": 94,
-    "게재확인": 2,
+    "대상": 38,
+    "요청": 91,
+    "게재확인": 0,
     "미게재": 38,
     "오류": 0
   },
@@ -15,29 +15,37 @@
   },
   "영상": {
     "대상": 683,
-    "요청": 272,
-    "영상": 140,
-    "아님": 217,
-    "판정보류": 72,
-    "오류": 22,
-    "시간초과": true,
-    "남은대상": 326
+    "요청": 399,
+    "영상": 216,
+    "아님": 345,
+    "판정보류": 122,
+    "오류": 0,
+    "남은대상": 122
   },
   "기자명": {
     "대상": 985,
-    "요청": 0,
-    "채움": 0,
-    "이름없음": 0,
-    "오류": 0,
-    "차단호스트": 0,
-    "네이버바이라인없음": 0,
+    "요청": 338,
+    "채움": 40,
+    "이름없음": 5,
+    "오류": 69,
+    "차단호스트": 7,
+    "네이버바이라인없음": 217,
+    "네이버진단": {
+      "url": "https://n.news.naver.com/mnews/article/020/0003771123",
+      "길이": 281252,
+      "title": "[사설]38년 시범 사업만 하던 비대면 진료 시작… ‘흑역사’ 끝내야",
+      "byline_s태그": false,
+      "journalist태그": true,
+      "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
+      "jsonld_author": false
+    },
     "시간초과": true,
-    "남은대상": 985
+    "남은대상": 940
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 541,
-    "표시기사": 7460
+    "표시기사": 7466
   },
   "보도자료": {
     "목록": 638,
