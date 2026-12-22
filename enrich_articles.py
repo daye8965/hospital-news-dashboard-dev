@@ -57,6 +57,8 @@ REQUEST_DELAY  = 0.25
 # 지면 정보는 신문 발행 뒤에 붙으므로, 이 기간 안의 기사는 '미게재'여도 다시 확인한다
 PAPER_RECHECK_DAYS = envint("PAPER_RECHECK_DAYS", 4)
 PAPER_BACK_DAYS    = envint("PAPER_BACK_DAYS", 3)   # 발행일보다 며칠 앞 지면까지 볼지
+# 1이면 지면이 확정됐는데 '지면일자'만 비어 있는 과거 행도 다시 조회한다 (한 번만 쓰는 스위치)
+PAPER_DATE_BACKFILL = (os.environ.get("PAPER_DATE_BACKFILL") or "").strip() == "1"
 
 CHECKED_NONE = "-"   # 확인했지만 값이 없음 → 다음 실행에서 다시 요청하지 않음
 
@@ -363,7 +365,12 @@ def enrich_paper(rows, status, deadline):
     candidates = []
     for row in rows:
         current = (row.get("지면") or "").strip()
-        if current and current != CHECKED_NONE:
+        settled = bool(current) and current != CHECKED_NONE
+        # 지면이 이미 확정된 행은 평소엔 건드리지 않는다. PAPER_DATE_BACKFILL=1을 주면
+        # **'지면일자'만 비어 있는 행**을 한 번 더 조회해 날짜를 채운다 — 이 열은
+        # 2026-12-22에 생겨서 그 전에 확정된 기사에는 값이 없다. 한 번 쓸고 나면 끝이다.
+        backfill = settled and PAPER_DATE_BACKFILL and not (row.get("지면일자") or "").strip()
+        if settled and not backfill:
             continue
         match = NAVER_ARTICLE_RE.search(row.get("네이버링크") or "")
         if not match or match.group(1) not in PAPER_PRESS:
@@ -373,7 +380,7 @@ def enrich_paper(rows, status, deadline):
             continue
         if current == CHECKED_NONE and (today - day).days > PAPER_RECHECK_DAYS:
             continue
-        candidates.append((row, match.group(1), match.group(2), day))
+        candidates.append((row, match.group(1), match.group(2), day, settled))
 
     def issue_keys(oid, day):
         # 온라인 기사는 전날 저녁에 먼저 나오는 경우가 많아 발행일 다음 날 지면도 본다.
@@ -390,7 +397,7 @@ def enrich_paper(rows, status, deadline):
         return [(oid, day + timedelta(days=k)) for k in range(-PAPER_BACK_DAYS, 2)
                 if day + timedelta(days=k) <= today]
 
-    needed = sorted({key for _, oid, _, day in candidates for key in issue_keys(oid, day)},
+    needed = sorted({key for _, oid, _, day, _s in candidates for key in issue_keys(oid, day)},
                     key=lambda key: key[1], reverse=True)
     stats = {"대상": len(candidates), "요청": 0, "게재확인": 0, "미게재": 0, "오류": 0}
     pages = {}
@@ -410,7 +417,7 @@ def enrich_paper(rows, status, deadline):
         except requests.RequestException:
             stats["오류"] += 1
 
-    for row, oid, aid, day in candidates:
+    for row, oid, aid, day, settled in candidates:
         keys = issue_keys(oid, day)
         # 어느 날짜 호에서 찾았는지까지 받아 둔다 — 그게 실제 지면 날짜다
         hit = next((k for k in keys if pages.get(k) and aid in pages[k]), None)
@@ -420,6 +427,10 @@ def enrich_paper(rows, status, deadline):
             stats["게재확인"] += 1
             if hit[1] != day:
                 stats["날짜어긋남"] = stats.get("날짜어긋남", 0) + 1
+        elif settled:
+            # 날짜만 채우러 온 행이다. 못 찾았다고 확정된 지면을 지우면 안 된다 —
+            # 손으로 적은 paper_manual.csv 값이 여기서 날아간다.
+            stats["날짜못찾음"] = stats.get("날짜못찾음", 0) + 1
         elif all(pages.get(k) is not None for k in keys):
             row["지면"] = CHECKED_NONE
             row["지면일자"] = ""
