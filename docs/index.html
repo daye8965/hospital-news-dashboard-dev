@@ -679,10 +679,16 @@ function reporterCell(r) {
 function ymdLocal(d) {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
-function mdOf(r) {
-  const m = (r['날짜'] || '').match(/^\d{4}-(\d{2})-(\d{2})/);
+function mdOf(r, ymd) {
+  const m = (ymd || r['날짜'] || '').match(/^\d{4}-(\d{2})-(\d{2})/);
   return m ? `${+m[1]}/${+m[2]}` : '';
 }
+// 보고용(화면 표·엑셀)의 날짜는 **지면 날짜가 있으면 그것**을 쓴다 (2026-12-22).
+// `날짜`는 네이버가 주는 온라인 발행일이라, 조간에 실린 기사는 하루 앞으로 찍힌다 —
+// 12/15자 인사 단신이 전부 12/14로 나가 받으신 뒤 손으로 고치고 계셨다.
+// `지면일자`는 enrich_articles.py가 지면을 찾은 호의 날짜다(없으면 전처럼 `날짜`).
+// ※ 필터바의 날짜 범위는 그대로 `날짜` 기준이다 — 주 경계에 걸친 기사는 어긋날 수 있다.
+function reportMd(r) { return mdOf(r, r['지면일자'] || ''); }
 
 // 사람 이름 판정 ─ 오탐 대부분은 '혈액종양내과 교수'의 꼬리를 이름으로 오인한 것이었다.
 // 그래서 이름 앞뒤에 한글이 붙어 있으면 이름으로 보지 않는다(경계 검사)가 핵심 규칙이다.
@@ -992,11 +998,16 @@ function parseCSV(text) {
   }).filter(r => r['제목']);
 
   // ── 프론트엔드 중복 제거 ──────────────────────────────────────────────────
+  // 제목 키에 **매체를 묶습니다**(2026-12-22). 전에는 제목만 봐서, 신문 여럿이 똑같은
+  // 제목으로 내는 단신이 하루 한 건만 남았습니다 — 인사·부고·운세가 전부 그렇습니다
+  // (12/14~16 지면기사 5,082건에서 같은 날 겹치는 짝 17건). 매체가 다르면 별개 실적입니다.
+  // naver_to_csv.py의 title_key()와 같은 기준 — 한쪽만 고치지 말 것.
   const seenUrls   = new Set();
   const seenTitles = new Set();
   return parsed.filter(r => {
     const url  = r['언론사원문'] || r['네이버링크'] || '';
-    const tk   = (r['제목'] || '').replace(/[^\w가-힣a-zA-Z0-9]/g, '').toLowerCase().slice(0, 30);
+    const bare = (r['제목'] || '').replace(/[^\w가-힣a-zA-Z0-9]/g, '').toLowerCase().slice(0, 30);
+    const tk   = bare ? (r['매체'] || '') + '|' + bare : '';
 
     if (url && seenUrls.has(url))     return false;
     if (tk  && seenTitles.has(tk))    return false;
@@ -1113,31 +1124,49 @@ function isPerfMedia(r) { return PERF_MEDIA.has(perfMediaNorm(mediaOf(r))); }
 
 const FE_EXCLUDE_KW = [
   '부고','부음','별세','타계','빈소','발인','영결식','추도사','모친상','부친상','장례식장','셀럽포토','돌싱',
-  '김우빈','김희선','김동일','파크로쉬','장미화','홍수환','조우신','레몬헬스케어','보령시장',
+  '김우빈','김희선','김동일','파크로쉬','장미화','홍수환','조우신','보령시장',
   '삼성전자','삼성증권','삼성물산','삼성SDI','삼성SDS','삼성화재','삼성생명','삼성바이오',
   '강북삼성병원','분당서울대병원','강남세브란스','영동세브란스','용인세브란스','국제성모병원','인천성모병원','부천성모병원',
   '보라매병원','세란병원','강남베드로병원','연세유업','세브란스케어',
   '지역의사제','수능최저','의대 입시','편입학',
   '분양','임대주택','재건축','살인미수','스토킹 살인','살해미수',
   '옥희','故 옥희','고 옥희','영면에 든','서울시스터즈',
-  // 기업·기관이 주체이고 병원은 협력·수혜 기관으로만 나오는 기사 (2026-10 정리)
+  // ※ 기업·기관이 주체인 기사의 낱말은 아래 FE_PARTNER_KW로 옮겼습니다(2026-12-22).
   // ※ 아이돌 이름은 2026-11-30에 뺐습니다 — 팀이 실적에 넣고 있어서입니다. 아래 '생일 기부' 참조
   // ※ 다시 넣게 되면 '리노'·'아이엔'·'라이즈'는 넣지 말 것 — 리노베이션·넥스트라이즈·RISE 사업이 함께 걸린다
-  '시몬스',                                                    // 침대 판매 연계 ESG 기부
-  '한화생명','NH농협생명','농협생명','현대해상','교보생명','DB손해보험','메리츠화재',  // 보험사 제휴·MOU
-  '신동국','위약벌','라데팡스','송영숙','임주현',                        // 한미약품 경영권 분쟁
-  'KB국민은행','신한금융','하나은행','우리은행','IBK기업은행',              // 은행·금융 제휴
-  '혁신도시','랩허브','대단지','입주민','아파트',                        // 부동산·단지 개발
   // 스포츠 구단 — '삼성'·'아산'이 구단 이름과 겹쳐서 들어온다
   '충남아산FC','라이온즈','프로야구','유격수','[프로농구]','하츠투하츠','김상식',
   // ※ '감독'·'화백'·'병무청'은 넣지 말 것 — 금융감독원·관리감독, 황규백 화백 기부 기사,
   //    병역비리 관련 세브란스 기사가 함께 걸린다
   '박영대','본인선택원',                                        // 보리작가 인터뷰 / 병무청 안내
-  // 병원이 참여기관으로만 나오는 기업·학회 기사
-  '비브레스트','ICMRI','듀켐바이오','라덱셀','쎄크',
   // ※ '썬더스'·'히어로즈'·'프로농구'는 넣지 말 것 — 우리 '아워히어로즈' 보도자료와
   //    민윤기치료센터 기사가 함께 걸린다
 ];
+
+// 기업·기관이 주체인 기사의 낱말 (2026-12-22에 FE_EXCLUDE_KW에서 갈라냈습니다).
+// 위 목록과 다른 점: **제목에 병원 이름이 있으면 가리지 않습니다** — 제약사·VENDOR_RE와 같은 꼴.
+// 조건 없는 낱말이라 `서울아산병원-현대해상 업무협약` 같은 우리 기사까지 가리고 있었습니다.
+// naver_to_csv.py의 PARTNER_KEYWORDS와 같은 목록 — 한쪽만 고치지 말 것.
+const FE_PARTNER_KW = [
+  '시몬스',                                                    // 침대 판매 연계 ESG 기부
+  '한화생명','NH농협생명','농협생명','현대해상','교보생명','DB손해보험','메리츠화재',  // 보험사 제휴·MOU
+  '신동국','위약벌','라데팡스','송영숙','임주현',                        // 한미약품 경영권 분쟁
+  'KB국민은행','신한금융','하나은행','우리은행','IBK기업은행',              // 은행·금융 제휴
+  '혁신도시','랩허브','대단지','입주민','아파트',                        // 부동산·단지 개발
+  '비브레스트','ICMRI','듀켐바이오','라덱셀','쎄크','레몬헬스케어',         // 병원이 참여기관으로만 나오는 기업·학회 기사
+];
+
+// 인사·부고 단신 — 여러 기관 인사를 한 기사에 몰아 적은 꼴 (2026-12-22).
+// 이런 기사에 걸리는 제외 낱말은 거의 다 남의 기관 이야기라, 우리 병원 이름이
+// 글자 그대로 들어 있으면 가리지 않습니다. 12/14 서울아산병원 암병원장 인사가
+// 세계일보·한국경제·디지털타임스·이데일리에서 보험사 이름 하나 때문에 통째로 빠졌습니다.
+// ※ '인사이트'·'인사이드'·'인사청문'·'인사혁신처'는 단신이 아닙니다 — 반드시 빼세요.
+// naver_to_csv.py의 ROSTER_TITLE_RE·OURS_NAME_RE와 같은 규칙 — 한쪽만 고치지 말 것.
+const ROSTER_TITLE_RE = /^\s*\[[^\]]*인사(?!이트|이드|청문|혁신)[^\]]*\]|^\s*인사(?!이트|이드|청문|혁신)[\s\-·:]|^\s*\d{1,2}월\s*\d{1,2}일\s*인사|인사\s*종합/;
+const OURS_NAME_RE = /서울아산병원|삼성서울병원|신촌세브란스|세브란스병원|연세암병원|서울대학교병원|서울대병원|서울성모병원/;
+function isRosterNotice(title, headSumm) {
+  return ROSTER_TITLE_RE.test(title) && OURS_NAME_RE.test(headSumm);
+}
 
 // naver_to_csv.py의 EXCLUDE_MEDIA와 같은 목록 — 한쪽만 고치지 말 것.
 // 수집 쪽은 앞으로 안 들어오게 하고, 여기는 이미 쌓인 기사를 가린다.
@@ -1224,6 +1253,8 @@ function isNoise(r) {
   if (FE_EXCLUDE_QUERY.includes(r['검색어'])) return true;
   const combined = NOISE_FIELDS.map(f => r[f] || '').join(' ');
   const headSumm = (r['제목'] || '') + ' ' + (r['요약'] || '');
+  // 인사 단신 예외 — 가장 먼저 본다 (아래 규칙이 전부 남의 기관 이름에 걸린다)
+  if (isRosterNotice(r['제목'] || '', headSumm)) return false;
   if (MED_SCHOOL_RE.test(headSumm) && ADMISSION_RE.test(headSumm)) return true;
   // 강릉·정읍아산병원, 충남 아산시 등 — 서울아산병원이 함께 나오면 우리 기사일 수 있어 남긴다
   if (OTHER_ASAN_RE.test(headSumm) && !headSumm.includes('서울아산병원')) return true;
@@ -1233,6 +1264,8 @@ function isNoise(r) {
   if (REALTY_RE.test(headSumm) && !HOSP_NAME_RE.test(r['제목'] || '')) return true;
   if (isBranchArticle(r['제목'] || '', headSumm)) return true;
   if (isOtherHospitalStory(r['병원그룹'], r['제목'] || '', headSumm)) return true;
+  // 기업·기관이 주체인 기사 — 제목에 병원 이름이 있으면 우리 기사라 남긴다
+  if (!HOSP_NAME_RE.test(r['제목'] || '') && FE_PARTNER_KW.some(kw => combined.includes(kw))) return true;
   if (FE_EXCLUDE_KW.some(kw => combined.includes(kw))) return true;
   const url = (r['언론사원문']||r['네이버링크']||'').toLowerCase();
   return FE_EXCLUDE_MEDIA.some(m => url.includes(m));
@@ -1713,7 +1746,7 @@ function renderReport() {
           const key = rowKey(r);
           return `<tr class="pick-tr${picked.has(key)?' picked':''}"${tag ? ' style="background:#fffafa"' : ''}>
             <td class="td-pick"><input class="pick-row" type="checkbox" ${picked.has(key)?'checked':''} onclick="pickRow(${JSON.stringify(key).replace(/"/g,'&quot;')}, this.checked, this)"></td>
-            <td class="td-date">${mdOf(r)}</td>
+            <td class="td-date">${reportMd(r)}</td>
             <td class="td-media">${mediaOf(r)}${hasPaper(r) ? `<span class="badge-paper">${r['지면']}</span>` : ''}</td>
             ${withHosp ? `<td class="td-tag"><span class="tag" style="background:${hColor}22;color:${hColor};font-weight:600">${hospLabel(r)}</span></td>` : ''}
             <td class="td-title">${link ? `<a href="${link}" target="_blank" rel="noopener">${r['제목']}</a>` : r['제목']}</td>
@@ -3669,7 +3702,7 @@ function downloadReportExcel() {
       const names = profNames(r);
       if (!names.length) names.push('');
       names.forEach((n, i) => out.push([
-        mdOf(r),
+        reportMd(r),
         mediaOf(r),   // 면 번호는 붙이지 않는다 — 실적 양식의 매체명과 그대로 맞춰야 한다
         r['제목'] || '',
         deptCell(r, n, deptFill),

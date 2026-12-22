@@ -28,19 +28,35 @@ CSV_PATH    = Path("docs/news.csv")
 STATUS_PATH = Path("docs/enrich_status.json")
 
 FIELDNAMES = ["날짜","병원그룹","검색어","매체","제목","교수명","요약","언론사원문","네이버링크",
-              "발행일시","수집일시","기자명","지면","출입기자","영상"]
+              "발행일시","수집일시","기자명","지면","출입기자","영상","지면일자"]
+# '지면일자'는 2026-12-22에 더했습니다. `날짜`는 네이버가 주는 **온라인 발행일**이라
+# 지면 날짜와 하루 이틀 어긋납니다 — 12/15자 조간 인사 단신이 전부 12/14로 찍혔고,
+# 보고용 엑셀을 받아 손으로 고치고 계셨습니다. 지면을 찾을 때 어느 날짜 호에서
+# 찾았는지는 이미 알고 있으므로 그 값을 적어 둡니다(보고용 탭이 이 값을 먼저 씁니다).
+# 열이 없는 CSV에도 write_rows가 다음 실행에서 빈 칸으로 붙여 줍니다.
 
 KST = timezone(timedelta(hours=9))
 NOW = datetime.now(KST)
 
+def envint(name, default):
+    """환경변수를 숫자로 읽는다. **빈 값도 기본값으로 떨어뜨린다** —
+    워크플로가 수동 입력칸을 그대로 넘기면 빈 문자열이 와서, int('')로 매번 죽는다."""
+    raw = (os.environ.get(name) or "").strip()
+    try:
+        return int(raw) if raw else default
+    except ValueError:
+        print(f"{name} 값이 숫자가 아님({raw!r}) — 기본값 {default} 사용")
+        return default
+
+
 # 과거 기사 백필은 한 번에 끝내지 않고 실행마다 나눠서 진행한다
-BYLINE_BUDGET  = int(os.environ.get("BYLINE_BUDGET", "800"))       # 실행당 기사 페이지 요청 수
-PAPER_BUDGET   = int(os.environ.get("PAPER_BUDGET", "300"))        # 실행당 지면 페이지 요청 수
-TIME_LIMIT_SEC = int(os.environ.get("ENRICH_TIME_LIMIT", "1500"))  # 전체 보강 시간 상한
+BYLINE_BUDGET  = envint("BYLINE_BUDGET", 800)       # 실행당 기사 페이지 요청 수
+PAPER_BUDGET   = envint("PAPER_BUDGET", 300)        # 실행당 지면 페이지 요청 수
+TIME_LIMIT_SEC = envint("ENRICH_TIME_LIMIT", 1500)  # 전체 보강 시간 상한
 REQUEST_DELAY  = 0.25
 # 지면 정보는 신문 발행 뒤에 붙으므로, 이 기간 안의 기사는 '미게재'여도 다시 확인한다
-PAPER_RECHECK_DAYS = int(os.environ.get("PAPER_RECHECK_DAYS", "4"))
-PAPER_BACK_DAYS    = int(os.environ.get("PAPER_BACK_DAYS", "3"))   # 발행일보다 며칠 앞 지면까지 볼지
+PAPER_RECHECK_DAYS = envint("PAPER_RECHECK_DAYS", 4)
+PAPER_BACK_DAYS    = envint("PAPER_BACK_DAYS", 3)   # 발행일보다 며칠 앞 지면까지 볼지
 
 CHECKED_NONE = "-"   # 확인했지만 값이 없음 → 다음 실행에서 다시 요청하지 않음
 
@@ -396,12 +412,17 @@ def enrich_paper(rows, status, deadline):
 
     for row, oid, aid, day in candidates:
         keys = issue_keys(oid, day)
-        label = next((pages[k][aid] for k in keys if pages.get(k) and aid in pages[k]), "")
-        if label:
-            row["지면"] = label
+        # 어느 날짜 호에서 찾았는지까지 받아 둔다 — 그게 실제 지면 날짜다
+        hit = next((k for k in keys if pages.get(k) and aid in pages[k]), None)
+        if hit:
+            row["지면"] = pages[hit][aid]
+            row["지면일자"] = hit[1].strftime("%Y-%m-%d")
             stats["게재확인"] += 1
+            if hit[1] != day:
+                stats["날짜어긋남"] = stats.get("날짜어긋남", 0) + 1
         elif all(pages.get(k) is not None for k in keys):
             row["지면"] = CHECKED_NONE
+            row["지면일자"] = ""
             stats["미게재"] += 1
 
     status["지면"] = stats

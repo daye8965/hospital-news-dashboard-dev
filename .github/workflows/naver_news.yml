@@ -17,6 +17,21 @@ on:
     - cron: "20 18 * * *"   # KST 03:20 → 03:30~09:10 (위 틱이 빠지는 날의 보험)
     - cron: "17 23 * * *"   # KST 08:17 → 10~13시 (늦게 올라온 기사 보완)
   workflow_dispatch:
+    inputs:
+      collect_from:
+        # 손으로 돌릴 때만 쓴다. 비워 두면 평소대로 '어제 하루'(+빠진 날 백필)를 긁는다.
+        # 날짜를 주면 그 날부터 다시 긁는다 — 이미 저장된 기사는 링크로 걸러지므로
+        # 두 번 쌓이지 않는다. 수집 규칙을 고친 뒤 과거분을 메울 때 쓰라고 뚫어 둔 자리다.
+        # 멀리 잡을수록 API 호출이 늘어난다(한 달이면 25분쯤 걸린다).
+        description: "이 날짜부터 다시 수집 (YYYY-MM-DD, 비우면 평소대로)"
+        required: false
+        default: ""
+      paper_recheck_days:
+        # 지면이 '-'(확인했으나 없음)로 찍힌 과거 기사를 다시 조회할 범위.
+        # 평소 4일이라 그 뒤로는 안 본다. 과거분을 쓸어 담을 때만 크게 준다.
+        description: "지면 재조회 일수 (비우면 4일)"
+        required: false
+        default: ""
 
 # 보강 워크플로우와 같은 CSV를 고치므로 동시에 돌지 않게 한다
 concurrency:
@@ -45,6 +60,7 @@ jobs:
         env:
           NAVER_CLIENT_ID:     ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          COLLECT_FROM:        ${{ inputs.collect_from }}
         run: python naver_to_csv.py
 
       # 보강이 실패해도 수집한 기사는 반드시 커밋되도록 continue-on-error
@@ -55,6 +71,7 @@ jobs:
           REPORTER_SHEET_ID:           ${{ secrets.REPORTER_SHEET_ID }}
           REPORTER_SHEET_RANGE:        ${{ secrets.REPORTER_SHEET_RANGE }}
           REPORTER_SHEET_CSV_URL:      ${{ secrets.REPORTER_SHEET_CSV_URL }}
+          PAPER_RECHECK_DAYS:          ${{ inputs.paper_recheck_days }}
         run: python enrich_articles.py
 
       # AI 판정 — 새로 들어온 기사만 묻는다. 키가 없으면(운영 저장소) 바로 끝난다.
