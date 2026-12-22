@@ -1,13 +1,14 @@
 {
-  "실행시각": "2026-12-22 11:06",
-  "전체기사": 35622,
+  "실행시각": "2026-12-22 11:32",
+  "전체기사": 35611,
   "지면": {
-    "대상": 217,
-    "요청": 262,
-    "게재확인": 5,
-    "미게재": 212,
+    "대상": 332,
+    "요청": 769,
+    "게재확인": 282,
+    "미게재": 49,
     "오류": 0,
-    "날짜어긋남": 3
+    "날짜어긋남": 138,
+    "날짜못찾음": 1
   },
   "직접지정지면": {
     "목록": 1,
@@ -15,38 +16,38 @@
     "이번에바뀐행": 0
   },
   "영상": {
-    "대상": 137,
-    "요청": 100,
-    "영상": 41,
-    "아님": 64,
-    "판정보류": 30,
-    "오류": 2,
-    "남은대상": 32
+    "대상": 33,
+    "요청": 27,
+    "영상": 6,
+    "아님": 13,
+    "판정보류": 13,
+    "오류": 1,
+    "남은대상": 14
   },
   "기자명": {
-    "대상": 1063,
-    "요청": 331,
-    "채움": 106,
-    "이름없음": 9,
-    "오류": 57,
-    "차단호스트": 7,
-    "네이버바이라인없음": 150,
+    "대상": 950,
+    "요청": 193,
+    "채움": 4,
+    "이름없음": 1,
+    "오류": 58,
+    "차단호스트": 6,
+    "네이버바이라인없음": 123,
     "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/421/0009356284",
-      "길이": 257137,
-      "title": "미세먼지 예보했더니 응급의료 이용 2%↓…年 1000억 절감",
+      "url": "https://n.news.naver.com/mnews/article/421/0009355714",
+      "길이": 255316,
+      "title": "로킷헬스케어, 삼성서울병원과 췌장암 예측 AI 개발",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
     "시간초과": true,
-    "남은대상": 948
+    "남은대상": 945
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 541,
-    "표시기사": 7552
+    "표시기사": 7550
   },
   "보도자료": {
     "목록": 639,
