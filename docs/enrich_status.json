@@ -1,15 +1,13 @@
 {
-  "실행시각": "2026-12-22 10:35",
-  "전체기사": 35518,
+  "실행시각": "2026-12-22 11:06",
+  "전체기사": 35622,
   "지면": {
-    "대상": 1303,
-    "요청": 2213,
-    "게재확인": 973,
-    "미게재": 47,
+    "대상": 217,
+    "요청": 262,
+    "게재확인": 5,
+    "미게재": 212,
     "오류": 0,
-    "시간초과": true,
-    "날짜못찾음": 283,
-    "날짜어긋남": 475
+    "날짜어긋남": 3
   },
   "직접지정지면": {
     "목록": 1,
@@ -17,30 +15,38 @@
     "이번에바뀐행": 0
   },
   "영상": {
-    "대상": 688,
-    "요청": 0,
-    "영상": 0,
-    "아님": 0,
-    "판정보류": 0,
-    "오류": 0,
-    "시간초과": true,
-    "남은대상": 688
+    "대상": 137,
+    "요청": 100,
+    "영상": 41,
+    "아님": 64,
+    "판정보류": 30,
+    "오류": 2,
+    "남은대상": 32
   },
   "기자명": {
-    "대상": 959,
-    "요청": 0,
-    "채움": 0,
-    "이름없음": 0,
-    "오류": 0,
-    "차단호스트": 0,
-    "네이버바이라인없음": 0,
+    "대상": 1063,
+    "요청": 331,
+    "채움": 106,
+    "이름없음": 9,
+    "오류": 57,
+    "차단호스트": 7,
+    "네이버바이라인없음": 150,
+    "네이버진단": {
+      "url": "https://n.news.naver.com/mnews/article/421/0009356284",
+      "길이": 257137,
+      "title": "미세먼지 예보했더니 응급의료 이용 2%↓…年 1000억 절감",
+      "byline_s태그": false,
+      "journalist태그": true,
+      "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
+      "jsonld_author": false
+    },
     "시간초과": true,
-    "남은대상": 959
+    "남은대상": 948
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 541,
-    "표시기사": 7523
+    "표시기사": 7552
   },
   "보도자료": {
     "목록": 639,
