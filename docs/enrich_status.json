@@ -1,12 +1,13 @@
 {
-  "실행시각": "2026-12-22 07:39",
-  "전체기사": 35509,
+  "실행시각": "2026-12-22 09:43",
+  "전체기사": 35621,
   "지면": {
-    "대상": 47,
-    "요청": 110,
-    "게재확인": 0,
-    "미게재": 47,
-    "오류": 0
+    "대상": 218,
+    "요청": 262,
+    "게재확인": 6,
+    "미게재": 212,
+    "오류": 0,
+    "날짜어긋남": 4
   },
   "직접지정지면": {
     "목록": 1,
@@ -14,39 +15,30 @@
     "이번에바뀐행": 0
   },
   "영상": {
-    "대상": 688,
-    "요청": 400,
-    "영상": 212,
-    "아님": 341,
-    "판정보류": 92,
-    "오류": 1,
-    "예산소진": true,
-    "남은대상": 135
+    "대상": 689,
+    "요청": 254,
+    "영상": 136,
+    "아님": 201,
+    "판정보류": 75,
+    "오류": 21,
+    "시간초과": true,
+    "남은대상": 352
   },
   "기자명": {
-    "대상": 951,
-    "요청": 334,
-    "채움": 9,
-    "이름없음": 1,
-    "오류": 63,
-    "차단호스트": 7,
-    "네이버바이라인없음": 254,
-    "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/421/0009356284",
-      "길이": 257075,
-      "title": "미세먼지 예보했더니 응급의료 이용 2%↓…年 1000억 절감",
-      "byline_s태그": false,
-      "journalist태그": true,
-      "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
-      "jsonld_author": false
-    },
+    "대상": 1062,
+    "요청": 0,
+    "채움": 0,
+    "이름없음": 0,
+    "오류": 0,
+    "차단호스트": 0,
+    "네이버바이라인없음": 0,
     "시간초과": true,
-    "남은대상": 941
+    "남은대상": 1062
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 541,
-    "표시기사": 7524
+    "표시기사": 7523
   },
   "보도자료": {
     "목록": 639,
