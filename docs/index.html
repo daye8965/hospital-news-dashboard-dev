@@ -159,7 +159,12 @@ header{background:var(--surface);border-bottom:1px solid var(--border);padding:1
 .mo-all{margin-left:4px;display:flex;gap:5px;align-items:center;font-size:11.5px;
         font-weight:500;color:var(--muted);cursor:pointer;user-select:none}
 .mo-all input{margin:0;cursor:pointer}
+/* 편집 화면에서는 '무슨 과 누구'를 **제목 옆**에 둔다 — 제목 오른쪽이 늘 비어 있어서다.
+   폭을 고정해 세로로 줄이 맞는다. 내려받는 카드에서는 제목 **아랫줄**이다(.row-sub).
+   min-width:0 이 없으면 긴 제목이 칸을 밀어낸다 */
+.mo-txt{flex:1 1 auto;display:flex;gap:6px;align-items:center;min-width:0}
 .mo-item input[type=text]{flex:1 1 auto;font-family:var(--font);font-size:12.5px;padding:4px 8px;border:1px solid transparent;border-radius:var(--radius);background:transparent;color:var(--text);outline:none}
+.mo-item input.mo-sub{flex:0 0 280px;font-size:11.5px;color:var(--muted)}
 .mo-item input[type=text]:hover{border-color:var(--border)}
 .mo-item input[type=text]:focus{border-color:var(--accent);background:var(--bg)}
 .mo-item a{flex:0 0 auto;font-size:11px;color:var(--muted);text-decoration:none}
@@ -3990,6 +3995,44 @@ function moRowByLink(u) {
   return moLinkMap.get((u || '').trim());
 }
 
+// 카드 줄 밑에 붙이는 '무슨 과 누구' 한 줄.
+//
+// 진료과는 **보고용 엑셀과 같은 기준**(`deptOf` — amc 의료진 명단 → 기사 글 → 같은 병원
+// 다른 기사)으로 찾습니다. 시트의 `진료과` 칸은 쓰지 않습니다 — `PS`·`RO`·`CV`·`URO` 같은
+// **약어**가 섞여 있어 보직자에게 그대로 보여 줄 수 없습니다.
+//
+// 이름은 글에 나온 차례대로, **같은 과 사람은 묶습니다**(`심장내과 박덕우·박승정`).
+// `MO_SUB_MAX`명까지만 적고 남으면 `외 N명`을 붙입니다 — 좌주간부 보도자료처럼 네 명이
+// 걸리는 건이 있어, 다 적으면 카드 한 줄이 꽉 찹니다.
+//
+// `prefer`(보도자료 시트의 `의료진` 칸)를 주면 **그 사람들만** 봅니다. 기사에서 이름을
+// 못 찾은 사람은 과 없이 이름만 적습니다.
+const MO_SUB_MAX = 2;
+function moDeptLine(rows, prefer) {
+  const want = (prefer || []).filter(n => /^[가-힣]{2,4}$/.test(n));
+  const seen = new Map();   // 이름 → 진료과. Map이라 넣은 차례가 유지됩니다
+  for (const r of rows) {
+    if (!r) continue;
+    for (const n of profNames(r)) {
+      if (want.length && !want.includes(n)) continue;
+      if (!seen.get(n)) seen.set(n, deptOf(r, n) || '');
+    }
+  }
+  for (const n of want) if (!seen.has(n)) seen.set(n, '');
+  const names = [...seen.keys()];
+  if (!names.length) return '';
+  const extra = names.length - MO_SUB_MAX;
+  const groups = [];
+  for (const n of names.slice(0, MO_SUB_MAX)) {
+    const d = seen.get(n) || '';
+    const last = groups[groups.length - 1];
+    if (last && last.dept === d) last.names.push(n);
+    else groups.push({ dept: d, names: [n] });
+  }
+  return groups.map(g => (g.dept ? g.dept + ' ' : '') + g.names.join('·')).join(' · ')
+       + (extra > 0 ? ' 외 ' + extra + '명' : '');
+}
+
 function moGather(ym) {
   const [a, b] = moRange(ym);
   const grab = () => {
@@ -4013,6 +4056,7 @@ function moGather(ym) {
   for (const [it, hits] of pressAssignments()) {
     if (it['날짜'] >= a && it['날짜'] <= b) {
       press.push({ text: it['제목'], n: hits.length, meta: it['날짜'].slice(5),
+                   sub: moDeptLine(hits.map(h => h.r), it['의료진']),
                    href: moNewsroom(it) || (hits.length ? linkOf(hits[0].r) : '') });
     }
   }
@@ -4029,7 +4073,8 @@ function moGather(ym) {
       const pos = tones.filter(t => t === '긍정').length;
       const neg = tones.filter(t => t === '부정').length;
       if (neg > 0 || pos < Math.max(2, tones.length * 0.5)) continue;
-      issues.push({ text: it['제목'], href: links[0] || '', n: links.length, meta: day.slice(5) });
+      issues.push({ text: it['제목'], href: links[0] || '', n: links.length, meta: day.slice(5),
+                    sub: moDeptLine(links.map(u => moRowByLink(u))) });
     }
   }
   issues.sort((x, y) => y.n - x.n);
@@ -4040,6 +4085,7 @@ function moGather(ym) {
   const casts = (perf['asan-cast'] || [])
     .filter(r => (aiOf(r) || {}).t !== '부정')
     .map(r => ({ text: mediaOf(r) + ' – ' + (r['제목'] || ''), href: linkOf(r), n: 0,
+                 sub: moDeptLine([r]),
                  meta: (r['날짜'] || '').slice(5), tone: (aiOf(r) || {}).t || '' }))
     .sort((x, y) => (y.tone === '긍정') - (x.tone === '긍정'));
   // 안내에 적을 '원래 몇 건이었나'. 거르기 전 묶음에서 셉니다
@@ -4199,7 +4245,11 @@ function moRowsHTML(key) {
                  onchange="monthlySync('${key}')">
           <span class="cnt">${it.meta}${it.n ? ' · ' + it.n + '건' : ''}</span>
         </label>
-        <input type="text" data-gt="${key}" data-i="${i}" value="${aiEsc(it.text)}">
+        <div class="mo-txt">
+          <input type="text" data-gt="${key}" data-i="${i}" value="${aiEsc(it.text)}">
+          <input type="text" class="mo-sub" data-gs="${key}" data-i="${i}"
+                 value="${aiEsc(it.sub || '')}" placeholder="진료과 교수명" title="비워 두면 카드에 안 나옵니다">
+        </div>
         ${it.href ? `<a href="${aiEsc(it.href)}" target="_blank" rel="noreferrer" title="${aiEsc(it.href)}">원문</a>` : ''}
       </div>`).join('');
 }
@@ -4209,8 +4259,10 @@ function moSyncBack(key) {
   (moData[key] || []).forEach((it, i) => {
     const cb = document.querySelector(`#mo-list-${key} input[data-g="${key}"][data-i="${i}"]`);
     const tx = document.querySelector(`#mo-list-${key} input[data-gt="${key}"][data-i="${i}"]`);
+    const sb = document.querySelector(`#mo-list-${key} input[data-gs="${key}"][data-i="${i}"]`);
     if (cb) it.on = cb.checked;
     if (tx) it.text = tx.value;
+    if (sb) it.sub = sb.value;
   });
 }
 
@@ -4252,7 +4304,7 @@ function monthlySync(key) {
 // 손으로 한 줄 더 넣기 (EBS 교양 꼭지처럼 수집에 없는 것)
 function monthlyAdd(key) {
   const list = moData[key];
-  list.push({ text: '', href: '', n: 0, meta: '직접', on: true });
+  list.push({ text: '', href: '', n: 0, sub: '', meta: '직접', on: true });
   const i = list.length - 1;
   const box = document.getElementById('mo-list-' + key);
   const div = document.createElement('div');
@@ -4261,7 +4313,10 @@ function monthlyAdd(key) {
       <input type="checkbox" data-g="${key}" data-i="${i}" checked onchange="monthlySync('${key}')">
       <span class="cnt">직접</span>
     </label>
-    <input type="text" data-gt="${key}" data-i="${i}" placeholder="예: EBS 귀하신 몸 – 탄수화물 중독" value="">
+    <div class="mo-txt">
+      <input type="text" data-gt="${key}" data-i="${i}" placeholder="예: EBS 귀하신 몸 – 탄수화물 중독" value="">
+      <input type="text" class="mo-sub" data-gs="${key}" data-i="${i}" placeholder="진료과 교수명" value="">
+    </div>
     <a href="#" onclick="monthlyLink(this,'${key}',${i});return false">주소</a>`;
   box.appendChild(div);
   monthlySync(key);
@@ -4278,8 +4333,10 @@ function monthlyPicked(key) {
     if (!cb.checked) return;
     const i = +cb.dataset.i;
     const txt = document.querySelector(`#mo-list-${key} input[data-gt="${key}"][data-i="${i}"]`);
+    const sbx = document.querySelector(`#mo-list-${key} input[data-gs="${key}"][data-i="${i}"]`);
     const text = (txt ? txt.value : moData[key][i].text).trim();
-    if (text) out.push({ text, href: moData[key][i].href || '' });
+    const sub  = (sbx ? sbx.value : (moData[key][i].sub || '')).trim();
+    if (text) out.push({ text, sub, href: moData[key][i].href || '' });
   });
   return out;
 }
@@ -4320,11 +4377,14 @@ function monthlyCardHTML(o) {
   const month = +o.ym.split('-')[1];
   const E = aiEsc;
   const DOT = '<span class="dot"></span>';
-  const rows = list => (list.length ? list : [{text:'(내용을 적어 주세요)', href:''}]).map(it =>
-      '<div class="row">' + DOT
+  // `.row-sub`는 비어 있어도 **늘 넣습니다** — 받은 뒤 편집으로 켜고 적을 수 있어야 하는데,
+  // 칸이 아예 없으면 누를 자리가 없습니다. 빈 칸은 편집 중에만 자리를 차지합니다.
+  const rows = list => (list.length ? list : [{text:'(내용을 적어 주세요)', href:'', sub:''}]).map(it =>
+      '<div class="row">' + DOT + '<div class="row-body">'
     + (it.href ? '<a class="row-text" href="' + E(it.href) + '" target="_blank" rel="noreferrer">' + E(it.text) + '</a>'
                : '<span class="row-text">' + E(it.text) + '</span>')
-    + '<button class="rowdel" title="줄 지우기">\u00d7</button></div>').join('\n      ');
+    + '<div class="row-sub" data-edit>' + E(it.sub || '') + '</div>'
+    + '</div><button class="rowdel" title="줄 지우기">\u00d7</button></div>').join('\n      ');
   const box = (label, list) =>
       '<div class="box"><div class="box-label">' + label + '</div>\n      '
     + rows(list) + '\n      <button class="addrow">+ 줄 추가</button></div>';
@@ -4333,7 +4393,7 @@ function monthlyCardHTML(o) {
 
   const CSS = `
 .card {
-  --deep:#14543F; --mid:#2E7D5B; --line:#CFE3D6; --accent:#ED7D23; --ink:#143A2C;
+  --deep:#14543F; --mid:#2E7D5B; --line:#CFE3D6; --accent:#ED7D23; --ink:#143A2C; --sub:#8A8A8A;
   width:640px; box-sizing:border-box; position:relative; overflow:hidden;
   background:#fff; padding:34px 34px 20px;
   font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif;
@@ -4351,9 +4411,14 @@ function monthlyCardHTML(o) {
              font-size:13px; font-weight:800; letter-spacing:-0.3px; padding:5px 15px; border-radius:14px; }
 .row { display:flex; align-items:flex-start; gap:9px; padding:7px 4px; border-radius:9px; }
 .dot { flex:0 0 auto; width:7px; height:7px; border-radius:50%; background:var(--accent); margin-top:7px; }
-.row-text { flex:1 1 auto; font-size:15.5px; font-weight:700; letter-spacing:-0.5px;
+.row-body { flex:1 1 auto; min-width:0; }
+.row-text { display:block; font-size:15.5px; font-weight:700; letter-spacing:-0.5px;
             line-height:1.35; color:var(--ink); text-decoration:none; }
 a.row-text:hover { color:var(--mid); text-decoration:underline; }
+.row-sub { font-size:13px; font-weight:400; letter-spacing:-0.3px; line-height:1.3;
+           color:var(--sub); margin-top:2px; }
+.card.edit .row-sub { min-height:17px; }
+.card.edit .row-sub:empty:before { content:'진료과 교수명'; color:#C9C9C9; }
 .stats-label { display:inline-block; background:var(--deep); color:#fff; font-size:13px;
                font-weight:800; padding:5px 15px; border-radius:14px; margin-left:4px; }
 .stats { display:flex; border:1.6px solid var(--line); border-radius:18px; margin-top:-12px; padding:20px 8px 16px; }
@@ -4404,10 +4469,14 @@ card.addEventListener('click', function (e) {
   if (add) {
     var row = document.createElement('div');
     row.className = 'row';
-    row.innerHTML = DOT + '<a class="row-text" href="#" target="_blank" rel="noreferrer">새 항목</a>'
+    row.innerHTML = DOT + '<div class="row-body">'
+                  + '<a class="row-text" href="#" target="_blank" rel="noreferrer">새 항목</a>'
+                  + '<div class="row-sub" data-edit></div></div>'
                   + '<button class="rowdel" title="줄 지우기">\u00d7</button>';
     add.before(row);
-    if (editing) row.querySelector('.row-text').setAttribute('contenteditable', 'true');
+    if (editing) row.querySelectorAll('.row-text, .row-sub').forEach(function (el) {
+      el.setAttribute('contenteditable', 'true');
+    });
     row.querySelector('.row-text').focus();
   }
 });
@@ -4488,7 +4557,11 @@ function buildMailHTML() {
       var el = r.querySelector('.row-text');
       if (!el) return;
       var txt = T(el.textContent), href = el.getAttribute('href') || '';
+      var sb = r.querySelector('.row-sub');
+      var sub = sb ? T(sb.textContent).trim() : '';
       var inner = href ? '<a href="' + mailEsc(href) + '" style="color:#143A2C;text-decoration:none">' + txt + '</a>' : txt;
+      if (sub) inner += '<div style="font-size:13px;font-weight:normal;letter-spacing:-0.3px;'
+                      + 'line-height:1.3;color:#8A8A8A;padding-top:2px">' + sub + '</div>';
       h += '<table cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse"><tr>'
          + '<td width="16" valign="top" style="padding:13px 9px 0 0;font-size:0;line-height:0">'
          + '<div style="width:7px;height:7px;background:#ED7D23;border-radius:4px;font-size:0;line-height:0">&nbsp;</div></td>'
