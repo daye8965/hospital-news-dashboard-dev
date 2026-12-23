@@ -116,7 +116,9 @@ header{background:var(--surface);border-bottom:1px solid var(--border);padding:1
 .mo-btn.primary{background:#14543F;border-color:#14543F;color:#fff;font-weight:600}
 .mo-btn.primary:hover{background:#1b6b50;color:#fff}
 .mo-note{font-size:12px;color:var(--muted)}
-.mo-stats{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.mo-warn{margin-top:12px;padding:8px 12px;border:1px solid #f0d9a8;border-radius:var(--radius);
+         background:#fdf6e6;color:#6b5420;font-size:12px;line-height:1.55}
+.mo-stats{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
 .mo-stat{flex:1 1 130px;border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;background:var(--bg)}
 .mo-stat span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}
 .mo-stat input{width:100%;font-family:var(--font);font-size:19px;font-weight:700;color:#2E7D5B;border:none;background:transparent;outline:none;padding:0}
@@ -398,6 +400,10 @@ tbody tr.pick-tr.picked:hover{background:#dde9fa}
         <button class="mo-btn" onclick="renderMonthly()">↻ 다시 뽑기</button>
         <span class="mo-note" id="mo-note"></span>
       </div>
+      <div class="mo-warn">⚠️ 아래 네 숫자는 <b>AI가 실적에서 뺄 기사로 본 것을 제외한</b> 건수입니다.
+        대시보드가 '실적에 쓸 기사'까지 골라 주지는 못하므로 <b>어림값</b>입니다 —
+        보고에 적을 숫자는 <b>📑 서울아산병원-보고용 탭에서 그달 전체 목록을 먼저 확인한 뒤</b>
+        여기서 손으로 고치세요.</div>
       <div class="mo-stats" id="mo-stats"></div>
       <div class="mo-picks" id="mo-picks"></div>
       <div class="mo-row1" style="margin-top:14px">
@@ -3914,12 +3920,18 @@ function moRange(ym) {
 
 // 공통 필터바 값을 잠깐 그달로 바꿔 보고용 섹션을 얻은 뒤 되돌린다.
 // 섹션 판정을 여기에 다시 베끼지 않으려는 것 — 베끼면 반드시 어긋납니다.
-function moWithMonth(ym, fn) {
+// 공통 필터바 값을 잠깐 그달로 바꿨다 되돌립니다. 섹션 판정을 여기 다시 베끼지 않으려는 것입니다.
+// **`AI 제외 기사 숨기기`만 켠 상태로 셉니다**(MO_ON) — 그냥 세면 실적에 안 쓸 기사까지
+// 들어가 숫자가 부풀기 때문입니다(2026-10 온라인 772 → 497). 그래도 어림값이라, 숫자 위에
+// '보고용 탭에서 전체 목록을 먼저 확인하라'고 적어 두었습니다.
+const MO_ON = ['hide-ai-out'];
+function moWithMonth(ym, fn, on) {
   const ids = ['date-from','date-to','keyword-filter','search-input'];
   const chk = ['beat-only','perf-only','hide-suspect','hide-ai-out','show-unpaged'];
+  const want = on || [];
   const saved = {};
   for (const id of ids) { const el = document.getElementById(id); saved[id] = el.value; }
-  for (const id of chk) { const el = document.getElementById(id); saved[id] = el.checked; el.checked = false; }
+  for (const id of chk) { const el = document.getElementById(id); saved[id] = el.checked; el.checked = want.includes(id); }
   const [a, b] = moRange(ym);
   document.getElementById('date-from').value = a;
   document.getElementById('date-to').value = b;
@@ -3948,11 +3960,18 @@ function moRowByLink(u) {
 
 function moGather(ym) {
   const [a, b] = moRange(ym);
-  const out = moWithMonth(ym, () => {
+  const grab = () => {
     const secs = {};
     for (const s of getReportSections().sections) secs[s.key] = s.items.map(x => x.r);
     return secs;
-  });
+  };
+  // 두 벌을 뽑습니다.
+  //   out  — 아무 것도 안 거른 것. **후보 목록**이 씁니다
+  //   perf — `AI 제외 기사 숨기기`를 켠 것. **숫자 네 칸**이 씁니다
+  // 후보까지 좁히면 안 됩니다 — 2026-11 방송은 AI가 31건을 제외로 봐서(한학자 병보석)
+  // 후보가 32 → 1개가 되고, 2026-09는 아예 0개가 됩니다.
+  const out  = moWithMonth(ym, grab, []);
+  const perf = moWithMonth(ym, grab, MO_ON);
   const linkOf = r => (r['언론사원문'] || r['네이버링크'] || '');
 
   // ① 보도자료 — 게재 건수 순. 이건 자동 순위를 그대로 써도 됩니다
@@ -3997,9 +4016,9 @@ function moGather(ym) {
     ym, press, issues, casts, castNeg,
     stats: {
       '보도자료':   pressData.filter(p => p['날짜'] >= a && p['날짜'] <= b).length,
-      '온라인 기사': (out['asan-online'] || []).length,
-      '지면 기사':   (out['asan-print']  || []).length,
-      '방송':        (out['asan-cast']   || []).length,
+      '온라인 기사': (perf['asan-online'] || []).length,
+      '지면 기사':   (perf['asan-print']  || []).length,
+      '방송':        (perf['asan-cast']   || []).length,
     }
   };
 }
