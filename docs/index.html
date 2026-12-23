@@ -3966,10 +3966,10 @@ function moGather(ym) {
     return secs;
   };
   // 두 벌을 뽑습니다.
-  //   out  — 아무 것도 안 거른 것. **후보 목록**이 씁니다
-  //   perf — `AI 제외 기사 숨기기`를 켠 것. **숫자 네 칸**이 씁니다
-  // 후보까지 좁히면 안 됩니다 — 2026-11 방송은 AI가 31건을 제외로 봐서(한학자 병보석)
-  // 후보가 32 → 1개가 되고, 2026-09는 아예 0개가 됩니다.
+  //   perf — `AI 제외 기사 숨기기`를 켠 것. **숫자 네 칸과 후보 목록이 모두** 이걸 씁니다
+  //   out  — 안 거른 것. **안내 문구에 적을 '몇 건을 뺐는지'** 에만 씁니다
+  // 숫자와 목록은 **반드시 같은 기준**이어야 합니다 — 위에 1건이라고 적혀 있는데 아래에
+  // 4줄이 보이면 어느 쪽이 맞는지 알 수 없습니다.
   const out  = moWithMonth(ym, grab, []);
   const perf = moWithMonth(ym, grab, MO_ON);
   const linkOf = r => (r['언론사원문'] || r['네이버링크'] || '');
@@ -4002,18 +4002,20 @@ function moGather(ym) {
   }
   issues.sort((x, y) => y.n - x.n);
 
-  // ③ 주요 방송 — 그달 방송 꼭지 중 부정만 뺍니다(건수가 적어 더 좁히면 남는 게 없습니다)
-  // ③ 주요 방송 — 부정만 뺍니다. 긍정만 남기면 아무것도 안 남습니다
-  //    (10월 건강 리포트 9건이 전부 '중립'입니다). 긍정은 앞으로 당겨 둡니다.
-  const casts = (out['asan-cast'] || [])
+  // ③ 주요 방송 — 위 숫자와 같은 묶음(perf)에서 **부정만 더** 뺍니다.
+  //    긍정만 남기면 아무것도 안 남습니다 — 10월 건강 리포트 9건이 전부 '중립'입니다.
+  //    긍정은 앞으로 당겨 둡니다.
+  const casts = (perf['asan-cast'] || [])
     .filter(r => (aiOf(r) || {}).t !== '부정')
     .map(r => ({ text: mediaOf(r) + ' – ' + (r['제목'] || ''), href: linkOf(r), n: 0,
                  meta: (r['날짜'] || '').slice(5), tone: (aiOf(r) || {}).t || '' }))
     .sort((x, y) => (y.tone === '긍정') - (x.tone === '긍정'));
+  // 안내에 적을 '원래 몇 건이었나'. 거르기 전 묶음에서 셉니다
+  const castAll = (out['asan-cast'] || []).length;
   const castNeg = (out['asan-cast'] || []).filter(r => (aiOf(r) || {}).t === '부정').length;
 
   return {
-    ym, press, issues, casts, castNeg,
+    ym, press, issues, casts, castNeg, castAll,
     stats: {
       '보도자료':   pressData.filter(p => p['날짜'] >= a && p['날짜'] <= b).length,
       '온라인 기사': (perf['asan-online'] || []).length,
@@ -4026,12 +4028,17 @@ function moGather(ym) {
 // 뺀 부정 건수를 안내에 적습니다 — 2026-11처럼 그달 방송 32건 중 28건이 부정(한학자 병보석)인
 // 달은 남은 중립도 같은 사건일 수 있어, 기본 체크를 믿지 말고 눈으로 봐야 합니다.
 function moCastHint() {
-  const neg = moData.castNeg || 0, left = (moData.casts || []).length;
-  if (neg && neg >= left) return '\u26a0\ufe0f 이달 방송 ' + (neg + left) + '건 중 ' + neg
-    + '건이 부정이라 뺐습니다. 남은 것도 같은 사건일 수 있으니 꼭 눈으로 보세요';
-  return '방송에 나간 꼭지' + (neg ? ' (부정 ' + neg + '건은 뺐습니다)' : '')
-    + '. EBS 교양처럼 수집 안 되는 것은 직접 추가하세요';
+  const all = moData.castAll || 0, left = (moData.casts || []).length, neg = moData.castNeg || 0;
+  const cut = all - left;
+  const tail = '. EBS 교양처럼 수집 안 되는 것은 직접 추가하세요';
+  if (!cut) return '방송에 나간 꼭지' + tail;
+  const head = '이달 방송 ' + all + '건 중 ' + cut + '건을 뺐습니다'
+    + (neg ? ' (AI가 부정으로 본 것 ' + neg + '건 포함)' : ' (AI가 실적에서 뺀 것)');
+  // 뺀 것이 남은 것보다 많으면 남은 것도 같은 사건일 수 있다 — 2026-11이 그랬습니다
+  return (cut >= left ? '⚠️ ' : '') + head
+    + (cut >= left ? '. 남은 것도 같은 사건일 수 있으니 꼭 눈으로 보세요' : '') + tail;
 }
+
 // 시트의 보도자료를 **병원 뉴스룸(news.amc.seoul.kr)의 그 글**과 맞춰 주소를 얻습니다.
 // hospital_press.py가 받아 둔 docs/hospital_press.json의 세 번째 칸이 그 주소입니다.
 //
