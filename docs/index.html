@@ -128,7 +128,15 @@ header{background:var(--surface);border-bottom:1px solid var(--border);padding:1
 .mo-item{display:flex;gap:9px;align-items:center;padding:5px 12px;border-bottom:1px solid var(--border)}
 .mo-item:last-child{border-bottom:none}
 .mo-item input[type=checkbox]{flex:0 0 auto;margin:0;cursor:pointer}
+/* 체크 범위를 날짜까지 넓힌다 — 작은 네모만 노리지 않아도 켜지도록.
+   제목 입력칸은 label 밖에 둔다. 안에 넣으면 글자를 고치려고 눌렀을 때 체크가 뒤집힌다 */
+.mo-hit{flex:0 0 auto;display:flex;gap:9px;align-items:center;cursor:pointer;
+        padding:4px 7px 4px 4px;margin:-4px 0 -4px -4px;border-radius:var(--radius)}
+.mo-hit:hover{background:var(--bg)}
 .mo-item .cnt{flex:0 0 auto;font-size:11px;color:var(--muted);min-width:42px;text-align:right}
+.mo-all{margin-left:4px;display:flex;gap:5px;align-items:center;font-size:11.5px;
+        font-weight:500;color:var(--muted);cursor:pointer;user-select:none}
+.mo-all input{margin:0;cursor:pointer}
 .mo-item input[type=text]{flex:1 1 auto;font-family:var(--font);font-size:12.5px;padding:4px 8px;border:1px solid transparent;border-radius:var(--radius);background:transparent;color:var(--text);outline:none}
 .mo-item input[type=text]:hover{border-color:var(--border)}
 .mo-item input[type=text]:focus{border-color:var(--accent);background:var(--bg)}
@@ -4066,12 +4074,17 @@ function renderMonthly() {
   const grp = (key, title, hint, list, preset) => {
     const rows = list.map((it, i) => `
       <div class="mo-item">
-        <input type="checkbox" data-g="${key}" data-i="${i}" ${i < preset ? 'checked' : ''}>
-        <span class="cnt">${it.meta}${it.n ? ' · ' + it.n + '건' : ''}</span>
+        <label class="mo-hit">
+          <input type="checkbox" data-g="${key}" data-i="${i}" ${i < preset ? 'checked' : ''}
+                 onchange="monthlySync('${key}')">
+          <span class="cnt">${it.meta}${it.n ? ' · ' + it.n + '건' : ''}</span>
+        </label>
         <input type="text" data-gt="${key}" data-i="${i}" value="${aiEsc(it.text)}">
         ${it.href ? `<a href="${aiEsc(it.href)}" target="_blank" rel="noreferrer" title="${aiEsc(it.href)}">원문</a>` : ''}
       </div>`).join('');
     return `<div class="mo-grp"><h4>${title}<em>${hint}</em>
+        <label class="mo-all"><input type="checkbox" id="mo-all-${key}"
+          onchange="monthlyAll('${key}', this.checked)">전체</label>
         <button onclick="monthlyAdd('${key}')">+ 직접 추가</button></h4>
       <div id="mo-list-${key}">${rows || '<div class="mo-item"><span class="cnt">—</span><span style="font-size:12.5px;color:var(--muted)">후보가 없습니다. 직접 추가하세요.</span></div>'}</div></div>`;
   };
@@ -4081,9 +4094,25 @@ function renderMonthly() {
     + grp('issues', '주요 기사',     'AI가 부정 없이 긍정으로 본 이슈만 추렸습니다', moData.issues, 5)
     + grp('casts',  '주요 방송',     moCastHint(), moData.casts, 2);
 
+  ['press', 'issues', 'casts'].forEach(monthlySync);
   document.getElementById('mo-note').textContent =
     `${ym} · 보도자료 후보 ${moData.press.length} · 기사 후보 ${moData.issues.length} · 방송 후보 ${moData.casts.length}`;
   monthlyBuild();
+}
+
+// 머리글의 '전체' — 그 묶음을 통째로 켜고 끈다
+function monthlyAll(key, on) {
+  document.querySelectorAll(`#mo-list-${key} input[data-g="${key}"]`).forEach(c => { c.checked = on; });
+  monthlySync(key);
+}
+// 낱개를 건드렸을 때 머리글을 맞춘다. 일부만 켜져 있으면 indeterminate
+function monthlySync(key) {
+  const head = document.getElementById('mo-all-' + key);
+  if (!head) return;
+  const all = [...document.querySelectorAll(`#mo-list-${key} input[data-g="${key}"]`)];
+  const on = all.filter(c => c.checked).length;
+  head.checked = all.length > 0 && on === all.length;
+  head.indeterminate = on > 0 && on < all.length;
 }
 
 // 손으로 한 줄 더 넣기 (EBS 교양 꼭지처럼 수집에 없는 것)
@@ -4094,11 +4123,14 @@ function monthlyAdd(key) {
   const box = document.getElementById('mo-list-' + key);
   const div = document.createElement('div');
   div.className = 'mo-item';
-  div.innerHTML = `<input type="checkbox" data-g="${key}" data-i="${i}" checked>
-    <span class="cnt">직접</span>
+  div.innerHTML = `<label class="mo-hit">
+      <input type="checkbox" data-g="${key}" data-i="${i}" checked onchange="monthlySync('${key}')">
+      <span class="cnt">직접</span>
+    </label>
     <input type="text" data-gt="${key}" data-i="${i}" placeholder="예: EBS 귀하신 몸 – 탄수화물 중독" value="">
     <a href="#" onclick="monthlyLink(this,'${key}',${i});return false">주소</a>`;
   box.appendChild(div);
+  monthlySync(key);
   div.querySelector('input[type=text]').focus();
 }
 function monthlyLink(el, key, i) {
