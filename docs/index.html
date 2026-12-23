@@ -106,6 +106,35 @@ header{background:var(--surface);border-bottom:1px solid var(--border);padding:1
 .report-section h2:hover .caret{transform:scale(1.15)}
 
 /* 필터 바 */
+/* ── 월간 리포트 탭 ─────────────────────────────────────────────────────── */
+.mo-form{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px}
+.mo-row1{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mo-row1 label{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.mo-row1 input[type=month]{font-family:var(--font);font-size:13px;padding:5px 10px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text)}
+.mo-btn{font-family:var(--font);font-size:13px;padding:6px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);cursor:pointer}
+.mo-btn:hover{border-color:var(--accent);color:var(--accent)}
+.mo-btn.primary{background:#14543F;border-color:#14543F;color:#fff;font-weight:600}
+.mo-btn.primary:hover{background:#1b6b50;color:#fff}
+.mo-note{font-size:12px;color:var(--muted)}
+.mo-stats{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.mo-stat{flex:1 1 130px;border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;background:var(--bg)}
+.mo-stat span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}
+.mo-stat input{width:100%;font-family:var(--font);font-size:19px;font-weight:700;color:#2E7D5B;border:none;background:transparent;outline:none;padding:0}
+.mo-picks{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+.mo-grp{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.mo-grp h4{margin:0;padding:7px 12px;background:var(--bg);font-size:12.5px;font-weight:700;color:var(--text);border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center}
+.mo-grp h4 em{font-style:normal;font-weight:500;color:var(--muted);font-size:11.5px}
+.mo-grp h4 button{margin-left:auto;font-family:var(--font);font-size:11.5px;padding:3px 9px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--muted);cursor:pointer}
+.mo-item{display:flex;gap:9px;align-items:center;padding:5px 12px;border-bottom:1px solid var(--border)}
+.mo-item:last-child{border-bottom:none}
+.mo-item input[type=checkbox]{flex:0 0 auto;margin:0;cursor:pointer}
+.mo-item .cnt{flex:0 0 auto;font-size:11px;color:var(--muted);min-width:42px;text-align:right}
+.mo-item input[type=text]{flex:1 1 auto;font-family:var(--font);font-size:12.5px;padding:4px 8px;border:1px solid transparent;border-radius:var(--radius);background:transparent;color:var(--text);outline:none}
+.mo-item input[type=text]:hover{border-color:var(--border)}
+.mo-item input[type=text]:focus{border-color:var(--accent);background:var(--bg)}
+.mo-item a{flex:0 0 auto;font-size:11px;color:var(--muted);text-decoration:none}
+.mo-item a:hover{color:var(--accent)}
+#mo-preview{width:100%;height:1080px;border:1px solid var(--border);border-radius:var(--radius);background:#fff}
 .filter-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 32px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .filter-bar input,.filter-bar select{font-family:var(--font);font-size:13px;padding:5px 10px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);outline:none;transition:border-color .15s}
 .filter-bar input:focus,.filter-bar select:focus{border-color:var(--accent)}
@@ -269,6 +298,7 @@ tbody tr.pick-tr.picked:hover{background:#dde9fa}
   <button class="tab-btn"        data-tab="others" onclick="switchTab('others')">🔍 타병원</button>
   <button class="tab-btn" id="tab-btn-ai" hidden data-tab="ai" onclick="switchTab('ai')">🤖 AI 분석</button>
   <button class="tab-btn" id="tab-btn-press" hidden data-tab="press"  onclick="switchTab('press')">📣 보도자료 게재율</button>
+  <button class="tab-btn" id="tab-btn-monthly" hidden data-tab="monthly" onclick="switchTab('monthly')">📅 월간 리포트</button>
 </nav>
 
 <div class="filter-bar" id="filter-bar">
@@ -351,6 +381,26 @@ tbody tr.pick-tr.picked:hover{background:#dde9fa}
     <div class="table-wrap" id="table-press"></div>
   </div>
 
+  <!-- ⑧ 월간 리포트 탭 (개발 버전 전용 — 보도자료 목록이 개발본에만 있다) -->
+  <div id="panel-monthly" class="tab-panel">
+    <div class="notice notice-keep">📅 보직자에게 보내는 <b>한 장짜리 월간 홍보 실적 카드</b>를 만듭니다. 숫자와 후보 목록은 자동으로 채우되 <b>고르고 다듬는 것은 사람</b>입니다 — 건수로 줄을 세우면 그달의 사건·사고가 올라오기 때문입니다. 내려받는 파일은 <b>외부 파일을 하나도 쓰지 않는 단일 HTML</b>이라 폐쇄망 PC에서 파일만 열면 그대로 뜨고, 링크도 살아 있습니다.</div>
+    <div class="mo-form">
+      <div class="mo-row1">
+        <label>대상 월 <input type="month" id="mo-month"></label>
+        <button class="mo-btn" onclick="renderMonthly()">↻ 다시 뽑기</button>
+        <span class="mo-note" id="mo-note"></span>
+      </div>
+      <div class="mo-stats" id="mo-stats"></div>
+      <div class="mo-picks" id="mo-picks"></div>
+      <div class="mo-row1" style="margin-top:14px">
+        <button class="mo-btn primary" onclick="monthlyBuild()">🖼️ 카드 만들기 / 새로고침</button>
+        <button class="mo-btn" onclick="monthlyDownloadHTML()">💾 HTML 파일 받기</button>
+        <span class="mo-note">받은 파일 안에서도 글자를 고치고 PNG로 저장할 수 있습니다.</span>
+      </div>
+    </div>
+    <iframe id="mo-preview" title="월간 카드 미리보기"></iframe>
+  </div>
+
   <!-- ⑦ AI 분석 탭 (개발 버전 전용) -->
   <div id="panel-ai" class="tab-panel">
     <div class="notice notice-keep">🤖 수집한 기사 제목·요약을 Claude 경량 모델(Haiku)에게 보여 주고 판정을 받은 결과입니다. <b>아직 사람이 만든 실적·게시글과 대조하지 않은 시험 단계</b>라 참고용으로만 보세요. 날짜를 지정하지 않으면 최근 7일을 보여 줍니다.</div>
@@ -418,7 +468,7 @@ const IS_DEV = true;
 
 if (IS_DEV) {
   document.title = '[개발] ' + document.title;
-  for (const id of ['dev-badge', 'dev-notice', 'tab-btn-press', 'secret-badge']) {
+  for (const id of ['dev-badge', 'dev-notice', 'tab-btn-press', 'tab-btn-monthly', 'secret-badge']) {
     const el = document.getElementById(id);
     if (el) el.hidden = false;
   }
@@ -1048,7 +1098,8 @@ function switchTab(tab) {
   currentTab = tab;
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-'+tab));
-  document.getElementById('filter-bar').style.display = 'flex';
+  // 월간 리포트 탭은 자체 월 선택을 쓰므로 공통 필터바를 숨긴다
+  document.getElementById('filter-bar').style.display = (tab === 'monthly') ? 'none' : 'flex';
   document.getElementById('excel-label').textContent =
     tab === 'paper' ? '지면모음 엑셀 다운로드' : tab === 'cast' ? '방송모음 엑셀 다운로드'
     : tab === 'report' ? '보고용 엑셀 다운로드'
@@ -1066,6 +1117,7 @@ function renderCurrent() {
   else if (currentTab === 'report') renderReport();
   else if (currentTab === 'press')  renderPress();
   else if (currentTab === 'ai')     renderAI();
+  else if (currentTab === 'monthly') renderMonthly();
 }
 
 function updateKeywordOptions(tab) {
@@ -3821,6 +3873,404 @@ function closeModalDirect() {
 
 // ESC 키로 닫기
 document.addEventListener('keydown', e => { if(e.key==='Escape') closeModalDirect(); });
+
+// ══ 월간 홍보 실적 카드 (개발 버전 전용) ═══════════════════════════════════
+// 보직자에게 매달 보내는 한 장짜리 카드를 만든다.
+//
+// **내려받는 파일은 외부 파일을 하나도 쓰지 않습니다** — 사내 폐쇄망 PC에서 파일만
+// 열어도 그대로 떠야 하기 때문입니다. CDN·웹폰트·이미지가 없고, 장식은 코드로 그린
+// SVG, 글꼴은 윈도우에 기본으로 있는 것만 씁니다. 그 파일 안에 편집·저장 기능도
+// 같이 들어가므로, 받은 뒤 대시보드 없이도 글자를 고칠 수 있습니다.
+//
+// 미리보기는 그 **똑같은 문자열**을 iframe srcdoc에 넣어 띄웁니다 — 화면과 파일이
+// 어긋날 수 없게 한 것입니다.
+//
+// **자동 순위를 그대로 쓰면 안 됩니다.** 건수로 줄을 세우면 그달의 사건·사고가
+// 올라옵니다 — 2026-11 방송 32건은 전부 한학자 병보석 기사였고(부정 28·중립 4·긍정 0),
+// '오늘의 이슈' 1~3위도 사망 사건·기업 인수·보석 취소였습니다. 그래서 후보는
+// **AI 논조로 거른 뒤** 보여 주고, 고르는 것은 사람이 합니다.
+
+const MO_STAT_KEYS = ['보도자료', '온라인 기사', '지면 기사', '방송'];
+let moData = null;     // 지금 화면에 뿌려 둔 후보들
+let moHTML = '';       // 마지막으로 만든 카드 파일 내용
+
+function moDefaultYM() {
+  const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+function moRange(ym) {
+  const [y, m] = ym.split('-').map(Number);
+  const last = new Date(y, m, 0).getDate();
+  return [`${ym}-01`, `${ym}-${String(last).padStart(2, '0')}`];
+}
+
+// 공통 필터바 값을 잠깐 그달로 바꿔 보고용 섹션을 얻은 뒤 되돌린다.
+// 섹션 판정을 여기에 다시 베끼지 않으려는 것 — 베끼면 반드시 어긋납니다.
+function moWithMonth(ym, fn) {
+  const ids = ['date-from','date-to','keyword-filter','search-input'];
+  const chk = ['beat-only','perf-only','hide-suspect','hide-ai-out','show-unpaged'];
+  const saved = {};
+  for (const id of ids) { const el = document.getElementById(id); saved[id] = el.value; }
+  for (const id of chk) { const el = document.getElementById(id); saved[id] = el.checked; el.checked = false; }
+  const [a, b] = moRange(ym);
+  document.getElementById('date-from').value = a;
+  document.getElementById('date-to').value = b;
+  document.getElementById('keyword-filter').value = '';
+  document.getElementById('search-input').value = '';
+  try { return fn(a, b); }
+  finally {
+    for (const id of ids) document.getElementById(id).value = saved[id];
+    for (const id of chk) document.getElementById(id).checked = saved[id];
+  }
+}
+
+// 기사 링크로 행을 되찾는 표 (AI 이슈가 링크만 들고 있어서 필요합니다)
+let moLinkMap = null;
+function moRowByLink(u) {
+  if (!moLinkMap) {
+    moLinkMap = new Map();
+    for (const r of allData) {
+      const a = (r['언론사원문'] || '').trim(), b = (r['네이버링크'] || '').trim();
+      if (a) moLinkMap.set(a, r);
+      if (b) moLinkMap.set(b, r);
+    }
+  }
+  return moLinkMap.get((u || '').trim());
+}
+
+function moGather(ym) {
+  const [a, b] = moRange(ym);
+  const out = moWithMonth(ym, () => {
+    const secs = {};
+    for (const s of getReportSections().sections) secs[s.key] = s.items.map(x => x.r);
+    return secs;
+  });
+  const linkOf = r => (r['언론사원문'] || r['네이버링크'] || '');
+
+  // ① 보도자료 — 게재 건수 순. 이건 자동 순위를 그대로 써도 됩니다
+  const press = [];
+  for (const [it, hits] of pressAssignments()) {
+    if (it['날짜'] >= a && it['날짜'] <= b) {
+      press.push({ text: it['제목'], href: hits.length ? linkOf(hits[0].r) : '', n: hits.length, meta: it['날짜'].slice(5) });
+    }
+  }
+  press.sort((x, y) => y.n - x.n);
+
+  // ② 주요 기사 — AI '오늘의 이슈' 중 부정이 하나도 없고 긍정이 절반 이상인 것만.
+  //    묶음 제목이 이미 한 문장으로 다듬어져 있어 카드 문구로 쓰기 좋습니다
+  const issues = [];
+  for (const [day, v] of Object.entries((aiData || {})['이슈'] || {})) {
+    if (day < a || day > b) continue;
+    for (const it of (v['이슈'] || [])) {
+      const links = it['기사'] || [];
+      const tones = links.map(u => (aiOf(moRowByLink(u) || {}) || {}).t).filter(Boolean);
+      const pos = tones.filter(t => t === '긍정').length;
+      const neg = tones.filter(t => t === '부정').length;
+      if (neg > 0 || pos < Math.max(2, tones.length * 0.5)) continue;
+      issues.push({ text: it['제목'], href: links[0] || '', n: links.length, meta: day.slice(5) });
+    }
+  }
+  issues.sort((x, y) => y.n - x.n);
+
+  // ③ 주요 방송 — 그달 방송 꼭지 중 부정만 뺍니다(건수가 적어 더 좁히면 남는 게 없습니다)
+  const casts = (out['asan-cast'] || [])
+    .filter(r => (aiOf(r) || {}).t !== '부정')
+    .map(r => ({ text: mediaOf(r) + ' – ' + (r['제목'] || ''), href: linkOf(r), n: 0, meta: (r['날짜'] || '').slice(5) }));
+
+  return {
+    ym, press, issues, casts,
+    stats: {
+      '보도자료':   pressData.filter(p => p['날짜'] >= a && p['날짜'] <= b).length,
+      '온라인 기사': (out['asan-online'] || []).length,
+      '지면 기사':   (out['asan-print']  || []).length,
+      '방송':        (out['asan-cast']   || []).length,
+    }
+  };
+}
+
+function renderMonthly() {
+  const sel = document.getElementById('mo-month');
+  if (!sel.value) sel.value = moDefaultYM();
+  const ym = sel.value;
+  if (!pressData.length) {
+    document.getElementById('mo-note').textContent = '보도자료 목록(press_releases.json)이 없어 보도자료 칸은 비어 있습니다.';
+  }
+  moData = moGather(ym);
+
+  document.getElementById('mo-stats').innerHTML = MO_STAT_KEYS.map(k =>
+    `<div class="mo-stat"><span>${k}</span><input type="number" id="mo-n-${MO_STAT_KEYS.indexOf(k)}" value="${moData.stats[k]}"></div>`).join('');
+
+  const grp = (key, title, hint, list, preset) => {
+    const rows = list.map((it, i) => `
+      <div class="mo-item">
+        <input type="checkbox" data-g="${key}" data-i="${i}" ${i < preset ? 'checked' : ''}>
+        <span class="cnt">${it.meta}${it.n ? ' · ' + it.n + '건' : ''}</span>
+        <input type="text" data-gt="${key}" data-i="${i}" value="${aiEsc(it.text)}">
+        ${it.href ? `<a href="${aiEsc(it.href)}" target="_blank" rel="noreferrer" title="${aiEsc(it.href)}">원문</a>` : ''}
+      </div>`).join('');
+    return `<div class="mo-grp"><h4>${title}<em>${hint}</em>
+        <button onclick="monthlyAdd('${key}')">+ 직접 추가</button></h4>
+      <div id="mo-list-${key}">${rows || '<div class="mo-item"><span class="cnt">—</span><span style="font-size:12.5px;color:var(--muted)">후보가 없습니다. 직접 추가하세요.</span></div>'}</div></div>`;
+  };
+
+  document.getElementById('mo-picks').innerHTML =
+      grp('press',  '주요 보도자료', '게재 건수 순 — 그대로 써도 됩니다', moData.press,  5)
+    + grp('issues', '주요 기사',     'AI가 부정 없이 긍정으로 본 이슈만 추렸습니다', moData.issues, 5)
+    + grp('casts',  '주요 방송',     '방송에 나간 꼭지. EBS 교양처럼 수집 안 되는 것은 직접 추가하세요', moData.casts, 2);
+
+  document.getElementById('mo-note').textContent =
+    `${ym} · 보도자료 후보 ${moData.press.length} · 기사 후보 ${moData.issues.length} · 방송 후보 ${moData.casts.length}`;
+  monthlyBuild();
+}
+
+// 손으로 한 줄 더 넣기 (EBS 교양 꼭지처럼 수집에 없는 것)
+function monthlyAdd(key) {
+  const list = moData[key];
+  list.push({ text: '', href: '', n: 0, meta: '직접' });
+  const i = list.length - 1;
+  const box = document.getElementById('mo-list-' + key);
+  const div = document.createElement('div');
+  div.className = 'mo-item';
+  div.innerHTML = `<input type="checkbox" data-g="${key}" data-i="${i}" checked>
+    <span class="cnt">직접</span>
+    <input type="text" data-gt="${key}" data-i="${i}" placeholder="예: EBS 귀하신 몸 – 탄수화물 중독" value="">
+    <a href="#" onclick="monthlyLink(this,'${key}',${i});return false">주소</a>`;
+  box.appendChild(div);
+  div.querySelector('input[type=text]').focus();
+}
+function monthlyLink(el, key, i) {
+  const v = prompt('링크 주소', moData[key][i].href || '');
+  if (v !== null) { moData[key][i].href = v.trim(); el.title = v.trim(); }
+}
+
+function monthlyPicked(key) {
+  const out = [];
+  document.querySelectorAll(`#mo-list-${key} input[type=checkbox]`).forEach(cb => {
+    if (!cb.checked) return;
+    const i = +cb.dataset.i;
+    const txt = document.querySelector(`#mo-list-${key} input[data-gt="${key}"][data-i="${i}"]`);
+    const text = (txt ? txt.value : moData[key][i].text).trim();
+    if (text) out.push({ text, href: moData[key][i].href || '' });
+  });
+  return out;
+}
+
+function monthlyBuild() {
+  if (!moData) return;
+  const stats = MO_STAT_KEYS.map((k, i) => {
+    const el = document.getElementById('mo-n-' + i);
+    return { k, v: el ? el.value : moData.stats[k] };
+  });
+  moHTML = monthlyCardHTML({
+    ym: moData.ym,
+    press: monthlyPicked('press'),
+    issues: monthlyPicked('issues'),
+    casts: monthlyPicked('casts'),
+    stats
+  });
+  document.getElementById('mo-preview').srcdoc = moHTML;
+}
+
+function monthlyDownloadHTML() {
+  if (!moHTML) monthlyBuild();
+  const m = +moData.ym.split('-')[1];
+  const name = `서울아산병원 ${m}월 홍보 실적.html`;
+  const url = URL.createObjectURL(new Blob([moHTML], { type: 'text/html;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  document.getElementById('mo-note').textContent = name + ' 을 받았습니다. 그 파일만 보내도 그대로 열립니다.';
+}
+
+// ── 카드 파일 만들기 ────────────────────────────────────────────────────────
+// 돌려주는 것은 **완결된 HTML 문서 한 개**입니다. 바깥 파일을 안 쓰므로
+// 메일에 첨부해 보내면 받는 쪽에서 그냥 열립니다.
+// CSS에 자식 선택자(꺾쇠)와 앰퍼샌드를 쓰지 마세요 — 그 파일이 자기 자신을
+// PNG로 바꿀 때 XML로 직렬화돼서 깨집니다.
+function monthlyCardHTML(o) {
+  const month = +o.ym.split('-')[1];
+  const E = aiEsc;
+  const ARROW = '<svg class="row-arrow" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">'
+              + '<path d="M4.5 11.5 L11.5 4.5 M6 4.5 h5.5 v5.5" stroke="#ED7D23" stroke-width="1.9" '
+              + 'fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const rows = list => (list.length ? list : [{text:'(내용을 적어 주세요)', href:''}]).map(it =>
+      '<div class="row">'
+    + (it.href ? '<a class="row-text" href="' + E(it.href) + '" target="_blank" rel="noreferrer">' + E(it.text) + '</a>'
+               : '<span class="row-text">' + E(it.text) + '</span>')
+    + ARROW + '<button class="rowdel" title="줄 지우기">\u00d7</button></div>').join('\n      ');
+  const box = (label, list) =>
+      '<div class="box"><div class="box-label">' + label + '</div>\n      '
+    + rows(list) + '\n      <button class="addrow">+ 줄 추가</button></div>';
+  const stat = s => '<div class="stat"><div class="stat-k">' + E(s.k) + '</div>'
+    + '<div class="stat-v" data-edit>' + E(String(s.v)) + '<small>건</small></div></div>';
+
+  const CSS = `
+.card {
+  --deep:#14543F; --mid:#2E7D5B; --line:#CFE3D6; --accent:#ED7D23; --ink:#143A2C;
+  width:640px; box-sizing:border-box; position:relative; overflow:hidden;
+  background:#fff; padding:34px 34px 20px;
+  font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif;
+  color:var(--ink); -webkit-font-smoothing:antialiased;
+}
+.deco { position:absolute; pointer-events:none; }
+.deco-top { top:-70px; right:-80px; width:360px; height:230px; }
+.deco-bot { bottom:-60px; left:-40px; width:330px; height:150px; }
+.brandbar { width:34px; height:5px; border-radius:3px; background:var(--accent); margin-bottom:9px; }
+.brand { font-size:17px; font-weight:800; color:var(--deep); letter-spacing:-0.3px; }
+.title { font-size:46px; font-weight:800; color:var(--deep); letter-spacing:-1.6px; margin:4px 0 6px; line-height:1.12; }
+.title-rule { width:214px; height:8px; border-radius:4px; background:#BFE2CE; margin-bottom:26px; }
+.box { position:relative; border:1.6px solid var(--line); border-radius:18px; padding:26px 20px 14px; margin-bottom:17px; }
+.box-label { position:absolute; top:-14px; left:18px; background:var(--deep); color:#fff;
+             font-size:13px; font-weight:800; letter-spacing:-0.3px; padding:5px 15px; border-radius:14px; }
+.row { display:flex; align-items:center; gap:10px; padding:7px 4px; border-radius:9px; }
+.row-text { flex:1 1 auto; font-size:15.5px; font-weight:700; letter-spacing:-0.5px;
+            line-height:1.35; color:var(--ink); text-decoration:none; }
+a.row-text:hover { color:var(--mid); text-decoration:underline; }
+.row-arrow { flex:0 0 auto; width:17px; height:17px; }
+.stats-label { display:inline-block; background:var(--deep); color:#fff; font-size:13px;
+               font-weight:800; padding:5px 15px; border-radius:14px; margin-left:4px; }
+.stats { display:flex; border:1.6px solid var(--line); border-radius:18px; margin-top:-12px; padding:20px 8px 16px; }
+.stat { flex:1 1 0; text-align:center; position:relative; }
+.stat + .stat::before { content:""; position:absolute; left:0; top:6px; bottom:6px; width:1.3px; background:var(--line); }
+.stat-k { font-size:13px; font-weight:700; color:#5E7A6C; letter-spacing:-0.3px; }
+.stat-v { font-size:29px; font-weight:800; color:var(--mid); letter-spacing:-1px; margin-top:5px; }
+.stat-v small { font-size:15px; font-weight:800; margin-left:1px; }
+.foot { text-align:center; font-size:14.5px; font-weight:800; color:var(--deep); letter-spacing:-0.4px; margin-top:22px; padding-bottom:10px; }
+.card.edit .row-text, .card.edit .stat-v, .card.edit .title, .card.edit .brand, .card.edit .foot {
+  outline:1.4px dashed #9BC7AE; outline-offset:3px; border-radius:4px; }
+.card.edit .rowdel { display:inline-flex; }
+.rowdel { display:none; flex:0 0 auto; width:19px; height:19px; align-items:center; justify-content:center;
+          border:none; background:#F3D7D7; color:#A33; border-radius:50%; cursor:pointer; font-size:13px; font-weight:800; line-height:1; }
+.addrow { display:none; margin:5px 0 2px 4px; border:1.3px dashed var(--line); background:#fff;
+          color:#5E7A6C; font-size:12px; font-weight:700; border-radius:9px; padding:4px 11px; cursor:pointer; }
+.card.edit .addrow { display:inline-block; }
+`;
+
+  const SCRIPT = `
+/* 받은 뒤 대시보드 없이도 고칠 수 있게, 편집·저장 기능을 파일 안에 넣어 둡니다. */
+var card = document.getElementById('card');
+var msg  = document.getElementById('msg');
+var ARROW = ${JSON.stringify(ARROW)};
+var editing = false;
+function setEdit(on) {
+  editing = on;
+  card.classList.toggle('edit', on);
+  document.getElementById('btn-edit').classList.toggle('on', on);
+  card.querySelectorAll('[data-edit], .row-text').forEach(function (el) {
+    if (on) el.setAttribute('contenteditable', 'true'); else el.removeAttribute('contenteditable');
+  });
+  msg.textContent = on ? '글자를 눌러 고치세요. 링크 주소는 Ctrl을 누른 채 누르면 바꿉니다.'
+                       : '편집을 껐습니다. 저장하면 지금 모습 그대로 담깁니다.';
+}
+document.getElementById('btn-edit').onclick = function () { setEdit(!editing); };
+card.addEventListener('click', function (e) {
+  var a = e.target.closest('a.row-text');
+  if (a && editing && !e.ctrlKey) e.preventDefault();
+  if (a && editing && e.ctrlKey) {
+    e.preventDefault();
+    var v = prompt('링크 주소', a.getAttribute('href') || '');
+    if (v !== null) a.setAttribute('href', v.trim());
+  }
+  var del = e.target.closest('.rowdel');
+  if (del) del.closest('.row').remove();
+  var add = e.target.closest('.addrow');
+  if (add) {
+    var row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = '<a class="row-text" href="#" target="_blank" rel="noreferrer">새 항목</a>' + ARROW
+                  + '<button class="rowdel" title="줄 지우기">\u00d7</button>';
+    add.before(row);
+    if (editing) row.querySelector('.row-text').setAttribute('contenteditable', 'true');
+    row.querySelector('.row-text').focus();
+  }
+});
+function moSave(blob, name) {
+  var url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; a.click();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+}
+function moName() { return (card.querySelector('.title').textContent.trim() || '홍보 실적'); }
+document.getElementById('btn-html').onclick = function () {
+  var was = editing; setEdit(false);
+  var clone = document.documentElement.cloneNode(true);
+  clone.querySelectorAll('[contenteditable]').forEach(function (el) { el.removeAttribute('contenteditable'); });
+  moSave(new Blob(['<!DOCTYPE html>\\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' }), moName() + '.html');
+  if (was) setEdit(true);
+  msg.textContent = '저장했습니다. 이 파일만 보내도 그대로 열립니다.';
+};
+/* 외부 라이브러리 없이 PNG로 — 카드를 SVG foreignObject에 담아 캔버스에 그립니다.
+   바깥 글꼴·이미지를 안 쓰기 때문에 이 방법이 그대로 통합니다. */
+document.getElementById('btn-png').onclick = function () {
+  var was = editing; setEdit(false);
+  var rect = card.getBoundingClientRect();
+  var w = Math.ceil(rect.width), h = Math.ceil(rect.height), scale = 2;
+  var css = document.getElementById('card-css').textContent;
+  var clone = card.cloneNode(true);
+  clone.querySelectorAll('.rowdel, .addrow').forEach(function (el) { el.remove(); });
+  var xml = new XMLSerializer().serializeToString(clone);
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '">'
+          + '<foreignObject x="0" y="0" width="' + w + '" height="' + h + '">'
+          + '<div xmlns="http://www.w3.org/1999/xhtml"><style>' + css + '</style>' + xml + '</div>'
+          + '</foreignObject></svg>';
+  var img = new Image();
+  img.onload = function () {
+    var cv = document.createElement('canvas');
+    cv.width = w * scale; cv.height = h * scale;
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.drawImage(img, 0, 0);
+    cv.toBlob(function (b) { moSave(b, moName() + '.png'); });
+    msg.textContent = 'PNG로 저장했습니다 (가로 ' + (w * scale) + 'px).';
+    if (was) setEdit(true);
+  };
+  img.onerror = function () {
+    msg.textContent = '이미지 저장이 안 됩니다 — 윈도우 캡처 도구(Win+Shift+S)를 쓰세요.';
+    if (was) setEdit(true);
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+};
+`;
+
+  return '<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n'
+   + '<title>서울아산병원 ' + month + '월 홍보 실적</title>\n'
+   + '<style id="card-css">' + CSS + '</style>\n'
+   + '<style>\nbody{margin:0;padding:22px 16px 50px;background:#F4F6F5;font-family:"Malgun Gothic","맑은 고딕",sans-serif}\n'
+   + '.wrap{width:640px;margin:0 auto}\n'
+   + '.bar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}\n'
+   + '.bar button{border:1px solid #CFD8D3;background:#fff;color:#234;font-size:13px;font-weight:700;border-radius:8px;padding:8px 14px;cursor:pointer;font-family:inherit}\n'
+   + '.bar button:hover{background:#EDF3EF}\n.bar button.on{background:#14543F;color:#fff;border-color:#14543F}\n'
+   + '.bar .msg{font-size:12px;color:#6B7C74;margin-left:auto}\n'
+   + '.sheet{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);border-radius:4px}\n'
+   + '@media print{body{background:#fff;padding:0}.bar{display:none}.sheet{box-shadow:none}}\n'
+   + '</style>\n</head>\n<body>\n<div class="wrap">\n'
+   + '  <div class="bar">\n'
+   + '    <button id="btn-edit">\u270f\ufe0f 편집</button>\n'
+   + '    <button id="btn-html">\ud83d\udcbe HTML로 저장</button>\n'
+   + '    <button id="btn-png">\ud83d\uddbc\ufe0f 이미지(PNG)로 저장</button>\n'
+   + '    <span class="msg" id="msg">편집을 켜고 글자를 눌러 고치세요.</span>\n'
+   + '  </div>\n  <div class="sheet">\n  <div class="card" id="card">\n'
+   + '    <svg class="deco deco-top" viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg">\n'
+   + '      <path d="M100 250 A230 230 0 0 1 330 20" fill="none" stroke="#DCEEE4" stroke-width="48"/>\n'
+   + '      <path d="M158 250 A172 172 0 0 1 330 78" fill="none" stroke="#A8D8BF" stroke-width="40"/>\n'
+   + '      <path d="M212 250 A118 118 0 0 1 330 132" fill="none" stroke="#2E7D5B" stroke-width="26" opacity=".55"/>\n'
+   + '      <path d="M262 250 A68 68 0 0 1 330 182" fill="none" stroke="#ED7D23" stroke-width="22"/>\n'
+   + '    </svg>\n'
+   + '    <div class="brandbar"></div>\n'
+   + '    <div class="brand" data-edit>서울아산병원</div>\n'
+   + '    <div class="title" data-edit>' + month + '월 홍보 실적</div>\n'
+   + '    <div class="title-rule"></div>\n    '
+   + box('주요 보도자료', o.press) + '\n    '
+   + box('주요 기사',     o.issues) + '\n    '
+   + box('주요 방송',     o.casts) + '\n'
+   + '    <div class="stats-label">월간 실적</div>\n'
+   + '    <div class="stats">' + o.stats.map(stat).join('') + '</div>\n'
+   + '    <div class="foot" data-edit>서울아산병원 커뮤니케이션실</div>\n'
+   + '    <svg class="deco deco-bot" viewBox="0 0 330 150" xmlns="http://www.w3.org/2000/svg">\n'
+   + '      <path d="M-20 -20 A190 190 0 0 1 170 170" fill="none" stroke="#DCEEE4" stroke-width="44"/>\n'
+   + '      <path d="M-20 35 A135 135 0 0 1 115 170" fill="none" stroke="#A8D8BF" stroke-width="30" opacity=".8"/>\n'
+   + '    </svg>\n  </div>\n  </div>\n</div>\n<script>' + SCRIPT + '<' + '/script>\n</body>\n</html>';
+}
 
 init();
 </script>
