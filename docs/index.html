@@ -3948,10 +3948,13 @@ function moGather(ym) {
   const linkOf = r => (r['언론사원문'] || r['네이버링크'] || '');
 
   // ① 보도자료 — 게재 건수 순. 이건 자동 순위를 그대로 써도 됩니다
+  //    링크는 기사가 아니라 **우리 뉴스룸 글**로 갑니다(moNewsroom) — 보직자가 눌렀을 때
+  //    남의 기사가 아니라 우리가 낸 원문이 떠야 하기 때문입니다. 못 찾으면 기사로 떨어집니다.
   const press = [];
   for (const [it, hits] of pressAssignments()) {
     if (it['날짜'] >= a && it['날짜'] <= b) {
-      press.push({ text: it['제목'], href: hits.length ? linkOf(hits[0].r) : '', n: hits.length, meta: it['날짜'].slice(5) });
+      press.push({ text: it['제목'], n: hits.length, meta: it['날짜'].slice(5),
+                   href: moNewsroom(it) || (hits.length ? linkOf(hits[0].r) : '') });
     }
   }
   press.sort((x, y) => y.n - x.n);
@@ -4002,6 +4005,52 @@ function moCastHint() {
   return '방송에 나간 꼭지' + (neg ? ' (부정 ' + neg + '건은 뺐습니다)' : '')
     + '. EBS 교양처럼 수집 안 되는 것은 직접 추가하세요';
 }
+// 시트의 보도자료를 **병원 뉴스룸(news.amc.seoul.kr)의 그 글**과 맞춰 주소를 얻습니다.
+// hospital_press.py가 받아 둔 docs/hospital_press.json의 세 번째 칸이 그 주소입니다.
+//
+// **제목으로는 못 맞춥니다.** 시트는 팀 안에서 쓰는 줄임말이고 뉴스룸은 보도자료 제목
+// 그대로라 같은 건인데도 글자가 거의 안 겹칩니다 —
+//   `인사 - 의료원장, 병원장`      ↔ `아산의료원장 박승일, 서울아산병원장 이제환`  (0.25)
+//   `혈액암 환자 대상 재활치료 효과` ↔ `혈액암 환자도 안전하게 재활치료, 횟수 늘수록…`  (0.25)
+//   `전인호교수 아부다비 초청 행사`  ↔ `UAE 아부다비 보건부 초청 '퓨처 헬스 서밋' 참석`  (0.33)
+// 문턱을 0.4로 두면 이 다섯 건이 전부 기사 링크로 떨어졌습니다.
+//
+// **대신 날짜로 맞춥니다.** 시트의 `날짜`는 실제 배포일이고 뉴스룸도 그날 올립니다.
+// 다만 '시트에는 있는데 뉴스룸엔 안 올린 보도자료'가 있어(같은 기간 시트 69 / 뉴스룸 61)
+// 같은 날 둘이 겹치면 엉뚱한 글에 붙을 수 있습니다. 그래서 **하루 안에서 한 건씩 짝지어**
+// (닮은 순으로 1:1) 남는 쪽은 그냥 비워 둡니다. 짝이 없으면 기사 링크로 떨어집니다.
+const MO_NR_SIM = 0.4;     // 날짜가 벌어졌을 때 요구하는 닮음 — officialPress와 같은 값
+const MO_NR_NEAR = 1;      // 이 안쪽이면 닮음을 안 봅니다 (엠바고·주말로 하루 밀림)
+const MO_NR_FAR = 4;       // 여기까지만 봅니다
+let moNrMap = null;        // 보도자료키 → 뉴스룸 주소
+function moNewsroomMap() {
+  if (moNrMap) return moNrMap;
+  const list = (pressBoard && pressBoard['보도자료'] && pressBoard['보도자료']['아산']) || [];
+  const board = list.filter(x => x[2]);
+  // 둘 중 하나라도 아직 안 왔으면 **캐시에 굳히지 않습니다** — 다음에 다시 만듭니다
+  if (!board.length || typeof pressData === 'undefined' || !pressData || !pressData.length) return {};
+  moNrMap = {};
+  const pairs = [];
+  pressData.forEach((it, pi) => {
+    board.forEach(([ymd, raw], bi) => {
+      const gap = Math.abs(dayDiff(it['날짜'] || '', ymd));
+      if (gap > MO_NR_FAR) return;
+      const sim = prSim(it['제목'] || '', pressBoardTitle(raw), '아산');
+      if (gap > MO_NR_NEAR && sim < MO_NR_SIM) return;
+      // 같은 날이면 닮음이 0이어도 후보다. 날짜가 가까울수록, 닮을수록 먼저 가져간다
+      pairs.push({ pi, bi, score: sim + (MO_NR_FAR - gap) });
+    });
+  });
+  pairs.sort((x, y) => y.score - x.score);
+  const usedP = new Set(), usedB = new Set();
+  for (const q of pairs) {
+    if (usedP.has(q.pi) || usedB.has(q.bi)) continue;
+    usedP.add(q.pi); usedB.add(q.bi);
+    moNrMap[pressKeyOf(pressData[q.pi])] = board[q.bi][2];
+  }
+  return moNrMap;
+}
+function moNewsroom(item) { return moNewsroomMap()[pressKeyOf(item)] || ''; }
 function renderMonthly() {
   const sel = document.getElementById('mo-month');
   if (!sel.value) sel.value = moDefaultYM();

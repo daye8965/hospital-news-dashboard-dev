@@ -4,7 +4,7 @@
 AI 분석 탭의 '보도자료로 나온 기사 (추정)'는 기사 모양만 보고 묶은 추정이다.
 병원이 실제로 올린 보도자료와 맞춰 보면 그 묶음이 진짜 보도자료인지 확인할 수 있다.
 
-받는 곳 (모두 공개 게시판, 날짜와 제목만 받는다):
+받는 곳 (모두 공개 게시판, 날짜·제목과 그 글의 주소만 받는다):
   아산       https://news.amc.seoul.kr/news/con/list.do?pressChk=Y
   서울대     https://www.snuh.org/board/B003/list.do
   세브란스   https://sev.severance.healthcare/sev/news/press/report.do
@@ -32,10 +32,31 @@ MAX_PAGES = 60     # 안전장치 — 날짜가 FROM 아래로 내려가면 그 
 PAUSE = 0.4
 
 
-def fetch(url):
+def fetch(url, timeout=30):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=30) as res:
+    with urllib.request.urlopen(req, timeout=timeout) as res:
         return res.read().decode("utf-8", "replace")
+
+
+def pull(site, i):
+    """한 쪽을 받아 판다. 빈손이면 한 번 더 — 시간초과나 빈 쪽이 실제로 났다.
+
+    2026-12-23에 돌렸을 때 서울대 7쪽이 시간초과로, 세브란스 2쪽이 빈 쪽으로 왔다.
+    둘 다 `break`에 걸려 **거기서 멈췄고**, 서울대 98 → 60건 · 세브란스 58 → 12건으로
+    줄어든 파일이 나왔습니다. 같은 주소를 바로 다시 부르면 둘 다 멀쩡히 옵니다.
+    조용히 적게 받아 두는 것이 가장 나쁘므로 한 번 더 시도한다.
+    """
+    for attempt in (1, 2):
+        try:
+            got = site["parse"](fetch(site["page"](i), 30 if attempt == 1 else 60))
+        except Exception as e:                      # noqa: BLE001
+            print("  ! %s %d쪽 %s%s" % (site["group"], i + 1, e, " — 다시" if attempt == 1 else ""))
+            got = []
+        if got:
+            return got
+        if attempt == 1:
+            time.sleep(2)
+    return []
 
 
 def clean(t):
@@ -46,13 +67,17 @@ def clean(t):
 
 
 # ── 아산: <ul class="contList"> 의 <li>, 날짜는 2026.11.09, 제목은 <strong> ──────
+#    링크는 /news/con/detail.do?cntId=12657&pressChk=Y — 월간 리포트 카드의 '주요
+#    보도자료' 줄이 기사가 아니라 이 뉴스룸 글로 가야 해서 함께 받는다.
 def parse_asan(html):
     out = []
     for li in re.findall(r"<li>(.*?)</li>", html, re.S):
         d = re.search(r"(\d{4})\.(\d{2})\.(\d{2})", li)
         t = re.search(r"<strong>(.*?)</strong>", li, re.S)
+        u = re.search(r'href="(/news/con/detail\.do\?[^"]+)"', li)
         if d and t:
-            out.append(("%s-%s-%s" % d.groups(), clean(t.group(1))))
+            out.append(("%s-%s-%s" % d.groups(), clean(t.group(1)),
+                        ASAN_HOST + u.group(1).replace("&amp;", "&") if u else ""))
     return out
 
 
@@ -62,8 +87,10 @@ def parse_snuh(html):
     for tr in re.findall(r"<tr>(.*?)</tr>", html, re.S):
         t = re.search(r'<td class="board__tit">\s*<a[^>]*>(.*?)</a>', tr, re.S)
         d = re.search(r"(\d{4}-\d{2}-\d{2})", tr)
+        u = re.search(r'href="(https?://[^"]*view\.do\?[^"]+)"', tr)
         if d and t:
-            out.append((d.group(1), clean(t.group(1))))
+            out.append((d.group(1), clean(t.group(1)),
+                        u.group(1).replace("&amp;", "&") if u else ""))
     return out
 
 
@@ -73,8 +100,10 @@ def parse_sev(html):
     for item in re.findall(r'<div class="bbs-item.*?</a>', html, re.S):
         t = re.search(r'<strong class="subject">(.*?)</strong>', item, re.S)
         d = re.search(r'<span class="date">(\d{4}-\d{2}-\d{2})</span>', item)
+        a = re.search(r'articleNo=(\d+)', item)
         if d and t:
-            out.append((d.group(1), clean(t.group(1))))
+            out.append((d.group(1), clean(t.group(1)),
+                        SEV_VIEW % a.group(1) if a else ""))
     return out
 
 
@@ -89,6 +118,10 @@ def parse_sev(html):
 #    응답에 기사 본문(content)까지 들어 있어 한 쪽이 1MB를 넘는다. 빼는 인자가 없어
 #    그대로 받고 날짜·제목만 쓴다.
 KST = timezone(timedelta(hours=9))
+ASAN_HOST = "https://news.amc.seoul.kr"
+SEV_VIEW = ("https://sev.severance.healthcare/sev/news/press/report.do"
+            "?mode=view&articleNo=%s")
+CMC_VIEW = "https://www.cmcseoul.or.kr/page/board/news/%s"
 
 
 def parse_cmc(text):
@@ -97,7 +130,9 @@ def parse_cmc(text):
         ms, title = a.get("createdDt"), clean(a.get("title") or "")
         if not ms or not title:
             continue
-        out.append((datetime.fromtimestamp(ms / 1000, KST).strftime("%Y-%m-%d"), title))
+        no = a.get("articleNo")
+        out.append((datetime.fromtimestamp(ms / 1000, KST).strftime("%Y-%m-%d"), title,
+                    CMC_VIEW % no if no else ""))
     return out
 
 
@@ -122,22 +157,19 @@ SITES = [
 def crawl(site):
     seen, rows = set(), []
     for i in range(MAX_PAGES):
-        try:
-            got = site["parse"](fetch(site["page"](i)))
-        except Exception as e:                      # noqa: BLE001
-            print("  ! %s %d쪽 %s" % (site["group"], i + 1, e))
-            break
+        got = pull(site, i)
         if not got:
             break
         fresh = 0
-        for ymd, title in got:
+        for ymd, title, url in got:
             key = (ymd, title)
             if not title or key in seen:
                 continue
             seen.add(key)
-            rows.append([ymd, title])
+            # 주소를 못 찾으면 빈 칸으로 둔다 — 게시판 구조가 바뀌어도 날짜·제목은 살린다
+            rows.append([ymd, title, url] if url else [ymd, title])
             fresh += 1
-        oldest = min(d for d, _ in got)
+        oldest = min(d for d, _, _ in got)
         print("  %s %d쪽 %d건 (새 %d, 가장 오래된 %s)" % (site["group"], i + 1, len(got), fresh, oldest))
         if oldest < FROM:
             break
