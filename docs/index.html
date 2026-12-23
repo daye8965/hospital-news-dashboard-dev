@@ -4104,14 +4104,12 @@ function monthlyDownloadHTML() {
 function monthlyCardHTML(o) {
   const month = +o.ym.split('-')[1];
   const E = aiEsc;
-  const ARROW = '<svg class="row-arrow" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">'
-              + '<path d="M4.5 11.5 L11.5 4.5 M6 4.5 h5.5 v5.5" stroke="#ED7D23" stroke-width="1.9" '
-              + 'fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const DOT = '<span class="dot"></span>';
   const rows = list => (list.length ? list : [{text:'(내용을 적어 주세요)', href:''}]).map(it =>
-      '<div class="row">'
+      '<div class="row">' + DOT
     + (it.href ? '<a class="row-text" href="' + E(it.href) + '" target="_blank" rel="noreferrer">' + E(it.text) + '</a>'
                : '<span class="row-text">' + E(it.text) + '</span>')
-    + ARROW + '<button class="rowdel" title="줄 지우기">\u00d7</button></div>').join('\n      ');
+    + '<button class="rowdel" title="줄 지우기">\u00d7</button></div>').join('\n      ');
   const box = (label, list) =>
       '<div class="box"><div class="box-label">' + label + '</div>\n      '
     + rows(list) + '\n      <button class="addrow">+ 줄 추가</button></div>';
@@ -4136,11 +4134,11 @@ function monthlyCardHTML(o) {
 .box { position:relative; border:1.6px solid var(--line); border-radius:18px; padding:26px 20px 14px; margin-bottom:17px; }
 .box-label { position:absolute; top:-14px; left:18px; background:var(--deep); color:#fff;
              font-size:13px; font-weight:800; letter-spacing:-0.3px; padding:5px 15px; border-radius:14px; }
-.row { display:flex; align-items:center; gap:10px; padding:7px 4px; border-radius:9px; }
+.row { display:flex; align-items:flex-start; gap:9px; padding:7px 4px; border-radius:9px; }
+.dot { flex:0 0 auto; width:7px; height:7px; border-radius:50%; background:var(--accent); margin-top:7px; }
 .row-text { flex:1 1 auto; font-size:15.5px; font-weight:700; letter-spacing:-0.5px;
             line-height:1.35; color:var(--ink); text-decoration:none; }
 a.row-text:hover { color:var(--mid); text-decoration:underline; }
-.row-arrow { flex:0 0 auto; width:17px; height:17px; }
 .stats-label { display:inline-block; background:var(--deep); color:#fff; font-size:13px;
                font-weight:800; padding:5px 15px; border-radius:14px; margin-left:4px; }
 .stats { display:flex; border:1.6px solid var(--line); border-radius:18px; margin-top:-12px; padding:20px 8px 16px; }
@@ -4164,7 +4162,7 @@ a.row-text:hover { color:var(--mid); text-decoration:underline; }
 /* 받은 뒤 대시보드 없이도 고칠 수 있게, 편집·저장 기능을 파일 안에 넣어 둡니다. */
 var card = document.getElementById('card');
 var msg  = document.getElementById('msg');
-var ARROW = ${JSON.stringify(ARROW)};
+var DOT = '<span class="dot"></span>';
 var editing = false;
 function setEdit(on) {
   editing = on;
@@ -4191,7 +4189,7 @@ card.addEventListener('click', function (e) {
   if (add) {
     var row = document.createElement('div');
     row.className = 'row';
-    row.innerHTML = '<a class="row-text" href="#" target="_blank" rel="noreferrer">새 항목</a>' + ARROW
+    row.innerHTML = DOT + '<a class="row-text" href="#" target="_blank" rel="noreferrer">새 항목</a>'
                   + '<button class="rowdel" title="줄 지우기">\u00d7</button>';
     add.before(row);
     if (editing) row.querySelector('.row-text').setAttribute('contenteditable', 'true');
@@ -4275,10 +4273,10 @@ function buildMailHTML() {
       var txt = T(el.textContent), href = el.getAttribute('href') || '';
       var inner = href ? '<a href="' + mailEsc(href) + '" style="color:#143A2C;text-decoration:none">' + txt + '</a>' : txt;
       h += '<table cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse"><tr>'
+         + '<td width="16" valign="top" style="padding:13px 9px 0 0;font-size:0;line-height:0">'
+         + '<div style="width:7px;height:7px;background:#ED7D23;border-radius:4px;font-size:0;line-height:0">&nbsp;</div></td>'
          + '<td style="font-size:15px;font-weight:bold;line-height:1.4;letter-spacing:-0.4px;padding:6px 0;'
-         + 'color:#143A2C">' + inner + '</td>'
-         + '<td width="22" align="right" style="font-size:15px;font-weight:bold;color:#ED7D23;padding:6px 0">\u2197</td>'
-         + '</tr></table>';
+         + 'color:#143A2C">' + inner + '</td></tr></table>';
     });
     h += '</td></tr></table>';
   });
@@ -4360,7 +4358,7 @@ document.getElementById('mailcode').onclick = function () { this.select(); };
    + '    <div class="mailhow">메일 쓰기 창의 <b>HTML 소스</b> 편집에 아래를 통째로 붙여넣으세요. '
    + '글상자를 누르면 전체가 선택됩니다 (Ctrl+C).<br>'
    + '메일 편집기는 <b>&lt;style&gt;을 지우므로</b> 이 코드는 꾸밈을 칸마다 직접 박아 둔 것이라, 붙여넣어도 모양이 살아 있습니다. '
-   + '장식 곡선은 빠지고 화살표는 글자(\u2197)로 바뀝니다.</div>\n'
+   + '장식 곡선만 빠지고 나머지는 그대로입니다.</div>\n'
    + '    <textarea id="mailcode" readonly spellcheck="false"></textarea>\n'
    + '  </div>\n</div>\n<script>' + SCRIPT + '<' + '/script>\n</body>\n</html>';
 }
