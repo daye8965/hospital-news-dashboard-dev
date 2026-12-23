@@ -1,12 +1,13 @@
 {
-  "실행시각": "2026-12-23 12:20",
-  "전체기사": 35854,
+  "실행시각": "2026-12-24 05:44",
+  "전체기사": 36082,
   "지면": {
-    "대상": 59,
-    "요청": 108,
-    "게재확인": 0,
-    "미게재": 59,
-    "오류": 0
+    "대상": 88,
+    "요청": 127,
+    "게재확인": 12,
+    "미게재": 76,
+    "오류": 0,
+    "날짜어긋남": 2
   },
   "직접지정지면": {
     "목록": 1,
@@ -14,43 +15,44 @@
     "이번에바뀐행": 0
   },
   "영상": {
-    "대상": 16,
-    "요청": 8,
+    "대상": 20,
+    "요청": 13,
     "영상": 0,
-    "아님": 0,
-    "판정보류": 16,
-    "오류": 0,
-    "남은대상": 16
+    "아님": 5,
+    "판정보류": 13,
+    "오류": 2,
+    "남은대상": 15
   },
   "기자명": {
-    "대상": 953,
-    "요청": 411,
-    "채움": 0,
-    "이름없음": 0,
-    "오류": 81,
+    "대상": 1181,
+    "요청": 575,
+    "채움": 212,
+    "이름없음": 12,
+    "오류": 54,
     "차단호스트": 9,
-    "네이버바이라인없음": 321,
+    "네이버바이라인없음": 288,
     "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/056/0012318559",
-      "길이": 291466,
-      "title": "연명의료 중단 ‘임종 직전’→‘말기’로…존엄한 임종 가능할까?",
+      "url": "https://n.news.naver.com/mnews/article/421/0009362549",
+      "길이": 267768,
+      "title": "'조희대 탄핵 규탄' 대학생 5000명 국회 행진 예고…서울시 비상근무",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
     "시간초과": true,
-    "남은대상": 953
+    "남은대상": 957
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 541,
-    "표시기사": 7403
+    "표시기사": 7437
   },
   "보도자료": {
     "목록": 639,
-    "배포일없음": 11,
+    "배포일없음": 12,
     "특정매체전용": 4,
+    "담당열": "넣음",
     "기간": "2021-01-05 ~ 2027-01-18"
   },
   "결과": "완료"
