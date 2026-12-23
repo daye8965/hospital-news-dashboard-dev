@@ -607,6 +607,8 @@ def parse_roster(values):
 # 같은 구글 시트의 '언론 업무' 탭에서 구분이 '보도자료'인 행만 추려 둔다.
 # 대시보드가 이 목록과 수집 기사를 맞춰 보도자료별 게재 건수를 센다.
 PRESS_PATH  = Path("docs/press_releases.json")
+# 공개 저장소(운영본)에서는 담당자 이름을 빼고 씁니다 — 워크플로가 PRESS_PUBLIC=1을 줍니다
+PRESS_PUBLIC = os.environ.get("PRESS_PUBLIC", "").strip() not in ("", "0")
 PRESS_RANGE = os.environ.get("PRESS_SHEET_RANGE", "").strip() or "'언론 업무'!A:M"
 # '언론 업무' 탭 4행이 머리글: 완·년도·월·게재일·구분·담당·제목/내용·진료과·의료진·요청·비고·배포범위
 P_YEAR, P_MONTH, P_DAY, P_KIND, P_OWNER, P_TITLE, P_DEPT, P_DOCTOR, P_SCOPE = 1, 2, 3, 4, 5, 6, 7, 8, 11
@@ -676,6 +678,12 @@ def update_press_releases(status):
             "배포범위": scope,
             "담당": cell(row, P_OWNER),
         })
+    # 공개 저장소(운영본)에는 **담당자 이름을 빼고** 씁니다 — 나머지(날짜·제목·의료진·
+    # 진료과)는 이미 공개된 보도자료 내용이라 올려도 됩니다. 담당 칸만 내부 기록입니다.
+    # 이 칸을 쓰는 곳은 게재율 탭의 `담당` 열 하나뿐이고, 그 탭은 운영본에서 가려집니다.
+    if PRESS_PUBLIC:
+        for it in items:
+            it.pop("담당", None)
     if not items:
         status["보도자료"] = {"결과": "보도자료 행을 찾지 못함 — 기존 목록 유지"}
         return
@@ -684,6 +692,7 @@ def update_press_releases(status):
         {"생성": NOW.strftime("%Y-%m-%d %H:%M"), "건수": len(items), "목록": items},
         ensure_ascii=False, indent=1), encoding="utf-8")
     status["보도자료"] = {"목록": len(items), "배포일없음": skipped, "특정매체전용": narrowed,
+                      "담당열": "뺌 (PRESS_PUBLIC)" if PRESS_PUBLIC else "넣음",
                       "기간": f"{items[0]['날짜']} ~ {items[-1]['날짜']}"}
 
 
@@ -904,8 +913,8 @@ def main(status):
     enrich_video(rows, status, deadline)
     enrich_bylines(rows, status, deadline)
     mark_beat_reporters(rows, status)
-    # 운영본은 보도자료 게재율 탭이 없다 — 보도자료 목록(담당자 이름 포함)을 공개 페이지에
-    # 올리지 않도록 SKIP_PRESS_RELEASES=1 로 끈다
+    # 운영본은 담당자 이름을 뺀 목록을 만듭니다(PRESS_PUBLIC=1). 통째로 끄려면
+    # SKIP_PRESS_RELEASES=1 — 2026-12-23까지 운영본이 쓰던 방식입니다.
     if os.environ.get("SKIP_PRESS_RELEASES", "").strip() in ("", "0"):
         update_press_releases(status)  # 실패해도 기존 목록을 그대로 두고 넘어간다
     else:

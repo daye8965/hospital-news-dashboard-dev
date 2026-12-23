@@ -638,7 +638,7 @@ function hospLabel(r) { return Object.values(HOSPITALS).find(h => h.group === r[
 //   ① AI 판정의 의료진(`d`) — 같은 제목·요약을 모델이 읽고 적은 것. 레지던트·전문의·
 //      팀장·학회 임원처럼 '교수'가 안 붙은 사람까지 잡는다(347건이 늘어난다)
 //   ② 그 기사가 묶인 보도자료의 `의료진` 칸 — 게재율 탭과 같은 배정(53건).
-//      **개발본에만 있습니다** — 운영본은 `press_releases.json`을 안 만든다
+//      2026-12-23부터 **양쪽 모두에서 됩니다** — 운영본에도 담당자 이름을 뺀 목록이 있다
 //
 // **보탠 이름은 기사 글(제목+요약)에 실제로 있어야 인정한다.** 보도자료에 적힌 의료진이
 // 모든 기사에 나오는 것은 아니라서, 글에 없는 이름까지 넣으면 **없는 실적이 생긴다**
@@ -1026,8 +1026,10 @@ async function init() {
     console.log('CSV 로드 실패, 샘플 데이터 사용:', e);
   }
 
-  // 보도자료 목록 (없으면 보도자료 탭만 비어 보이고 나머지는 그대로 동작한다)
-  if (IS_DEV) try {
+  // 보도자료 목록. **양쪽 저장소 모두 읽습니다**(2026-12-23) — 운영본에는 담당자 이름을
+  // 뺀 목록이 들어갑니다(`PRESS_PUBLIC=1`). 없으면 보도자료 칸만 비고 나머지는 그대로입니다.
+  // 전에는 `if (IS_DEV)`로 막혀 있어, 운영본에 파일을 둬도 읽지 않았습니다.
+  try {
     const res = await fetch('./press_releases.json?t=' + Date.now());
     if (res.ok) pressData = (await res.json())['목록'] || [];
   } catch(e) {
@@ -4142,8 +4144,7 @@ function renderMonthly() {
     + grp('casts',  '주요 방송',     moCastHint());
 
   ['press', 'issues', 'casts'].forEach(monthlySync);
-  // 운영본에는 `docs/press_releases.json`이 없습니다(담당자 이름이 들어 있어 공개 저장소에
-  // 두지 않습니다). 그러면 보도자료 칸이 0으로 나오는데, 왜 그런지를 적어 두지 않으면
+  // 목록 파일이 없으면 보도자료 칸이 0으로 나오는데, 왜 그런지를 적어 두지 않으면
   // 수집이 빠진 것처럼 보입니다. 이 안내가 건수 줄을 덮어쓰지 않도록 뒤에서 한 번에 씁니다.
   document.getElementById('mo-note').textContent = pressData.length
     ? `${ym} · 보도자료 후보 ${moData.press.length} · 기사 후보 ${moData.issues.length} · 방송 후보 ${moData.casts.length}`
