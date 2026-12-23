@@ -138,6 +138,15 @@ header{background:var(--surface);border-bottom:1px solid var(--border);padding:1
 .mo-grp h4{margin:0;padding:7px 12px;background:var(--bg);font-size:12.5px;font-weight:700;color:var(--text);border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center}
 .mo-grp h4 em{font-style:normal;font-weight:500;color:var(--muted);font-size:11.5px}
 .mo-grp h4 button{margin-left:auto;font-family:var(--font);font-size:11.5px;padding:3px 9px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--muted);cursor:pointer}
+/* 줄 위의 머릿말. 날짜·건수를 눌러 오름/내림차순으로 바꿉니다 */
+.mo-head{display:flex;gap:6px;align-items:center;padding:4px 12px;background:var(--surface);
+  border-bottom:1px solid var(--border);font-size:11px;color:var(--muted)}
+.mo-head .lbl{margin-right:2px}
+.mo-sort{font-family:var(--font);font-size:11px;padding:2px 8px;border:1px solid var(--border);
+  border-radius:20px;background:var(--surface);color:var(--muted);cursor:pointer;white-space:nowrap}
+.mo-sort:hover{border-color:var(--accent);color:var(--accent)}
+.mo-sort.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent);font-weight:600}
+.mo-head .ttl{margin-left:auto;font-size:11px;color:var(--muted)}
 .mo-item{display:flex;gap:9px;align-items:center;padding:5px 12px;border-bottom:1px solid var(--border)}
 .mo-item:last-child{border-bottom:none}
 .mo-item input[type=checkbox]{flex:0 0 auto;margin:0;cursor:pointer}
@@ -4117,32 +4126,99 @@ function renderMonthly() {
   document.getElementById('mo-stats').innerHTML = MO_STAT_KEYS.map(k =>
     `<div class="mo-stat"><span>${k}</span><input type="number" id="mo-n-${MO_STAT_KEYS.indexOf(k)}" value="${moData.stats[k]}"></div>`).join('');
 
-  const grp = (key, title, hint, list, preset) => {
-    const rows = list.map((it, i) => `
+  const grp = (key, title, hint) => `<div class="mo-grp"><h4>${title}<em>${hint}</em>
+        <label class="mo-all"><input type="checkbox" id="mo-all-${key}"
+          onchange="monthlyAll('${key}', this.checked)">전체</label>
+        <button onclick="monthlyAdd('${key}')">+ 직접 추가</button></h4>
+      <div class="mo-head" id="mo-head-${key}">${moHeadHTML(key)}</div>
+      <div id="mo-list-${key}">${moRowsHTML(key)}</div></div>`;
+
+  // 처음 켜 둘 줄은 **뽑은 차례대로**(보도자료·기사는 게재 건수 순, 방송은 논조 순)
+  // 정합니다. 날짜순으로 보고 있어도 켜지는 것은 늘 같아야 하기 때문입니다.
+  moPreset('press', 5); moPreset('issues', 5); moPreset('casts', 2);
+  moApplySort('press'); moApplySort('issues'); moApplySort('casts');
+
+  document.getElementById('mo-picks').innerHTML =
+      grp('press',  '주요 보도자료', '그대로 써도 됩니다 — 머릿말에서 차례를 바꿀 수 있습니다')
+    + grp('issues', '주요 기사',     'AI가 부정 없이 긍정으로 본 이슈만 추렸습니다')
+    + grp('casts',  '주요 방송',     moCastHint());
+
+  ['press', 'issues', 'casts'].forEach(monthlySync);
+  document.getElementById('mo-note').textContent =
+    `${ym} · 보도자료 후보 ${moData.press.length} · 기사 후보 ${moData.issues.length} · 방송 후보 ${moData.casts.length}`;
+  monthlyBuild();
+}
+
+// 묶음마다의 정렬. null이면 **뽑은 차례 그대로**입니다 — 보도자료·기사는 게재 건수
+// 내림차순, 방송은 논조 순(긍정 먼저)이라 그것이 이미 쓸 만한 차례입니다.
+// dir: -1 내림차순 · 1 오름차순. 날짜는 같은 달 안이라 'MM-DD' 글자 비교로 충분합니다.
+let moSort = { press: {by:'n', dir:-1}, issues: {by:'n', dir:-1}, casts: null };
+
+function moPreset(key, n) { (moData[key] || []).forEach((it, i) => { it.on = i < n; }); }
+
+function moApplySort(key) {
+  const st = moSort[key], list = moData[key] || [];
+  if (!st) return;
+  const v = it => st.by === 'n' ? (it.n || 0) : (it.meta || '');
+  const hand = it => (it.meta === '직접' ? 1 : 0);   // 직접 넣은 줄은 늘 맨 아래
+  list.sort((a, b) => {
+    if (hand(a) !== hand(b)) return hand(a) - hand(b);
+    const x = v(a), y = v(b);
+    if (x < y) return -st.dir;
+    if (x > y) return st.dir;
+    return (a.meta || '').localeCompare(b.meta || '');   // 같으면 날짜로 가른다
+  });
+}
+
+// 머릿말 — 날짜·건수 단추. 건수가 없는 묶음(방송)에는 건수 단추를 안 답니다
+function moHeadHTML(key) {
+  const st = moSort[key] || {};
+  const hasN = (moData[key] || []).some(it => it.n);
+  const btn = (by, label) => {
+    const on = st.by === by;
+    const mark = on ? (st.dir < 0 ? ' ▼' : ' ▲') : ' ⇅';
+    return `<button class="mo-sort${on ? ' on' : ''}" onclick="monthlySort('${key}','${by}')"
+      title="${on ? (st.dir < 0 ? '내림차순' : '오름차순') + ' — 누르면 뒤집습니다' : label + '순으로 정렬'}">${label}${mark}</button>`;
+  };
+  return `<span class="lbl">정렬</span>${btn('date', '날짜')}${hasN ? btn('n', '건수') : ''}`
+       + `<span class="ttl">${(moData[key] || []).length}건 · 체크한 줄만 카드에 들어갑니다</span>`;
+}
+
+function moRowsHTML(key) {
+  const list = moData[key] || [];
+  if (!list.length) return '<div class="mo-item"><span class="cnt">—</span>'
+    + '<span style="font-size:12.5px;color:var(--muted)">후보가 없습니다. 직접 추가하세요.</span></div>';
+  return list.map((it, i) => `
       <div class="mo-item">
         <label class="mo-hit">
-          <input type="checkbox" data-g="${key}" data-i="${i}" ${i < preset ? 'checked' : ''}
+          <input type="checkbox" data-g="${key}" data-i="${i}" ${it.on ? 'checked' : ''}
                  onchange="monthlySync('${key}')">
           <span class="cnt">${it.meta}${it.n ? ' · ' + it.n + '건' : ''}</span>
         </label>
         <input type="text" data-gt="${key}" data-i="${i}" value="${aiEsc(it.text)}">
         ${it.href ? `<a href="${aiEsc(it.href)}" target="_blank" rel="noreferrer" title="${aiEsc(it.href)}">원문</a>` : ''}
       </div>`).join('');
-    return `<div class="mo-grp"><h4>${title}<em>${hint}</em>
-        <label class="mo-all"><input type="checkbox" id="mo-all-${key}"
-          onchange="monthlyAll('${key}', this.checked)">전체</label>
-        <button onclick="monthlyAdd('${key}')">+ 직접 추가</button></h4>
-      <div id="mo-list-${key}">${rows || '<div class="mo-item"><span class="cnt">—</span><span style="font-size:12.5px;color:var(--muted)">후보가 없습니다. 직접 추가하세요.</span></div>'}</div></div>`;
-  };
+}
 
-  document.getElementById('mo-picks').innerHTML =
-      grp('press',  '주요 보도자료', '게재 건수 순 — 그대로 써도 됩니다', moData.press,  5)
-    + grp('issues', '주요 기사',     'AI가 부정 없이 긍정으로 본 이슈만 추렸습니다', moData.issues, 5)
-    + grp('casts',  '주요 방송',     moCastHint(), moData.casts, 2);
+// 화면에서 고친 체크·문구를 객체에 되담습니다 — 다시 그려도 잃지 않게
+function moSyncBack(key) {
+  (moData[key] || []).forEach((it, i) => {
+    const cb = document.querySelector(`#mo-list-${key} input[data-g="${key}"][data-i="${i}"]`);
+    const tx = document.querySelector(`#mo-list-${key} input[data-gt="${key}"][data-i="${i}"]`);
+    if (cb) it.on = cb.checked;
+    if (tx) it.text = tx.value;
+  });
+}
 
-  ['press', 'issues', 'casts'].forEach(monthlySync);
-  document.getElementById('mo-note').textContent =
-    `${ym} · 보도자료 후보 ${moData.press.length} · 기사 후보 ${moData.issues.length} · 방송 후보 ${moData.casts.length}`;
+function monthlySort(key, by) {
+  moSyncBack(key);
+  const st = moSort[key];
+  moSort[key] = (st && st.by === by) ? {by, dir: -st.dir}
+              : {by, dir: by === 'n' ? -1 : -1};   // 처음 누르면 둘 다 내림차순(최신·많은 순)
+  moApplySort(key);
+  document.getElementById('mo-head-' + key).innerHTML = moHeadHTML(key);
+  document.getElementById('mo-list-' + key).innerHTML = moRowsHTML(key);
+  monthlySync(key);
   monthlyBuild();
 }
 
@@ -4172,7 +4248,7 @@ function monthlySync(key) {
 // 손으로 한 줄 더 넣기 (EBS 교양 꼭지처럼 수집에 없는 것)
 function monthlyAdd(key) {
   const list = moData[key];
-  list.push({ text: '', href: '', n: 0, meta: '직접' });
+  list.push({ text: '', href: '', n: 0, meta: '직접', on: true });
   const i = list.length - 1;
   const box = document.getElementById('mo-list-' + key);
   const div = document.createElement('div');
