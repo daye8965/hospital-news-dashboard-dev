@@ -4029,8 +4029,10 @@ function moDeptLine(rows, prefer) {
     if (last && last.dept === d) last.names.push(n);
     else groups.push({ dept: d, names: [n] });
   }
+  // `교수`는 **맨 마지막 사람 뒤에 한 번만** 붙입니다 — 사람마다 붙이면
+  // `심장내과 박덕우 교수·박승정 교수`가 되어 한 줄이 찹니다.
   return groups.map(g => (g.dept ? g.dept + ' ' : '') + g.names.join('·')).join(' · ')
-       + (extra > 0 ? ' 외 ' + extra + '명' : '');
+       + ' 교수' + (extra > 0 ? ' 외 ' + extra + '명' : '');
 }
 
 function moGather(ym) {
