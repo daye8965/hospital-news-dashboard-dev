@@ -3973,12 +3973,17 @@ function moGather(ym) {
   issues.sort((x, y) => y.n - x.n);
 
   // ③ 주요 방송 — 그달 방송 꼭지 중 부정만 뺍니다(건수가 적어 더 좁히면 남는 게 없습니다)
+  // ③ 주요 방송 — 부정만 뺍니다. 긍정만 남기면 아무것도 안 남습니다
+  //    (10월 건강 리포트 9건이 전부 '중립'입니다). 긍정은 앞으로 당겨 둡니다.
   const casts = (out['asan-cast'] || [])
     .filter(r => (aiOf(r) || {}).t !== '부정')
-    .map(r => ({ text: mediaOf(r) + ' – ' + (r['제목'] || ''), href: linkOf(r), n: 0, meta: (r['날짜'] || '').slice(5) }));
+    .map(r => ({ text: mediaOf(r) + ' – ' + (r['제목'] || ''), href: linkOf(r), n: 0,
+                 meta: (r['날짜'] || '').slice(5), tone: (aiOf(r) || {}).t || '' }))
+    .sort((x, y) => (y.tone === '긍정') - (x.tone === '긍정'));
+  const castNeg = (out['asan-cast'] || []).filter(r => (aiOf(r) || {}).t === '부정').length;
 
   return {
-    ym, press, issues, casts,
+    ym, press, issues, casts, castNeg,
     stats: {
       '보도자료':   pressData.filter(p => p['날짜'] >= a && p['날짜'] <= b).length,
       '온라인 기사': (out['asan-online'] || []).length,
@@ -3988,6 +3993,15 @@ function moGather(ym) {
   };
 }
 
+// 뺀 부정 건수를 안내에 적습니다 — 2026-11처럼 그달 방송 32건 중 28건이 부정(한학자 병보석)인
+// 달은 남은 중립도 같은 사건일 수 있어, 기본 체크를 믿지 말고 눈으로 봐야 합니다.
+function moCastHint() {
+  const neg = moData.castNeg || 0, left = (moData.casts || []).length;
+  if (neg && neg >= left) return '\u26a0\ufe0f 이달 방송 ' + (neg + left) + '건 중 ' + neg
+    + '건이 부정이라 뺐습니다. 남은 것도 같은 사건일 수 있으니 꼭 눈으로 보세요';
+  return '방송에 나간 꼭지' + (neg ? ' (부정 ' + neg + '건은 뺐습니다)' : '')
+    + '. EBS 교양처럼 수집 안 되는 것은 직접 추가하세요';
+}
 function renderMonthly() {
   const sel = document.getElementById('mo-month');
   if (!sel.value) sel.value = moDefaultYM();
@@ -4016,7 +4030,7 @@ function renderMonthly() {
   document.getElementById('mo-picks').innerHTML =
       grp('press',  '주요 보도자료', '게재 건수 순 — 그대로 써도 됩니다', moData.press,  5)
     + grp('issues', '주요 기사',     'AI가 부정 없이 긍정으로 본 이슈만 추렸습니다', moData.issues, 5)
-    + grp('casts',  '주요 방송',     '방송에 나간 꼭지. EBS 교양처럼 수집 안 되는 것은 직접 추가하세요', moData.casts, 2);
+    + grp('casts',  '주요 방송',     moCastHint(), moData.casts, 2);
 
   document.getElementById('mo-note').textContent =
     `${ym} · 보도자료 후보 ${moData.press.length} · 기사 후보 ${moData.issues.length} · 방송 후보 ${moData.casts.length}`;
@@ -4230,6 +4244,73 @@ document.getElementById('btn-png').onclick = function () {
   };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 };
+/* 메일 본문에 붙여넣을 코드 — 메일 편집기가 <style>과 <script>를 지우므로
+   꾸밈을 칸마다 style 속성으로 직접 박고, 표로만 짭니다. SVG 장식은 뺍니다. */
+function mailEsc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function buildMailHTML() {
+  var F = "font-family:'맑은 고딕','Malgun Gothic',AppleGothic,sans-serif";
+  var T = function (x) { return mailEsc(String(x).replace(/\\s+/g, ' ').trim()); };
+  var gap = '<div style="height:20px;font-size:0;line-height:0">&nbsp;</div>';
+  var pill = function (txt) {
+    return '<div style="padding:0 0 6px 4px"><span style="font-size:13px;font-weight:bold;color:#ffffff;'
+         + 'background:#14543F;padding:4px 14px;border-radius:12px">' + T(txt) + '</span></div>';
+  };
+  var h = '<table cellpadding="0" cellspacing="0" border="0" style="width:640px;border-collapse:collapse;'
+        + 'background:#ffffff;' + F + ';color:#143A2C"><tr><td style="padding:28px 30px 26px">';
+  h += '<div style="width:34px;height:5px;background:#ED7D23;font-size:0;line-height:0">&nbsp;</div>';
+  h += '<div style="font-size:17px;font-weight:bold;color:#14543F;padding-top:10px">'
+     + T(card.querySelector('.brand').textContent) + '</div>';
+  h += '<div style="font-size:40px;font-weight:bold;color:#14543F;letter-spacing:-1.5px;line-height:1.18;'
+     + 'padding:3px 0 7px">' + T(card.querySelector('.title').textContent) + '</div>';
+  h += '<div style="width:214px;height:8px;background:#BFE2CE;font-size:0;line-height:0">&nbsp;</div>';
+  card.querySelectorAll('.box').forEach(function (bx) {
+    h += gap + '<table cellpadding="0" cellspacing="0" border="0" style="width:640px;border-collapse:separate;'
+       + 'border:1px solid #CFE3D6;border-radius:16px"><tr><td style="padding:14px 18px 12px">';
+    h += pill(bx.querySelector('.box-label').textContent);
+    bx.querySelectorAll('.row').forEach(function (r) {
+      var el = r.querySelector('.row-text');
+      if (!el) return;
+      var txt = T(el.textContent), href = el.getAttribute('href') || '';
+      var inner = href ? '<a href="' + mailEsc(href) + '" style="color:#143A2C;text-decoration:none">' + txt + '</a>' : txt;
+      h += '<table cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse"><tr>'
+         + '<td style="font-size:15px;font-weight:bold;line-height:1.4;letter-spacing:-0.4px;padding:6px 0;'
+         + 'color:#143A2C">' + inner + '</td>'
+         + '<td width="22" align="right" style="font-size:15px;font-weight:bold;color:#ED7D23;padding:6px 0">\u2197</td>'
+         + '</tr></table>';
+    });
+    h += '</td></tr></table>';
+  });
+  h += gap + pill('월간 실적');
+  h += '<table cellpadding="0" cellspacing="0" border="0" style="width:640px;border-collapse:separate;'
+     + 'border:1px solid #CFE3D6;border-radius:16px"><tr>';
+  var st = card.querySelectorAll('.stat');
+  st.forEach(function (one, i) {
+    h += '<td align="center" style="width:' + Math.floor(100 / st.length) + '%;padding:16px 4px;'
+       + (i ? 'border-left:1px solid #CFE3D6;' : '') + '">'
+       + '<div style="font-size:13px;font-weight:bold;color:#5E7A6C">' + T(one.querySelector('.stat-k').textContent) + '</div>'
+       + '<div style="font-size:27px;font-weight:bold;color:#2E7D5B;letter-spacing:-1px;padding-top:5px">'
+       + T(one.querySelector('.stat-v').textContent) + '</div></td>';
+  });
+  h += '</tr></table>';
+  h += '<div style="text-align:center;font-size:14px;font-weight:bold;color:#14543F;padding-top:20px">'
+     + T(card.querySelector('.foot').textContent) + '</div>';
+  return h + '</td></tr></table>';
+}
+document.getElementById('btn-mail').onclick = function () {
+  var was = editing; setEdit(false);
+  var ta = document.getElementById('mailcode');
+  ta.value = buildMailHTML();
+  document.getElementById('mailwrap').hidden = false;
+  ta.focus(); ta.select();
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  msg.textContent = ok ? '메일 본문용 코드를 복사했습니다. 메일의 HTML 소스에 붙여넣으세요.'
+                       : '아래 글상자를 누르고 Ctrl+C 하세요.';
+  if (was) setEdit(true);
+};
+document.getElementById('mailcode').onclick = function () { this.select(); };
 `;
 
   return '<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n'
@@ -4242,12 +4323,17 @@ document.getElementById('btn-png').onclick = function () {
    + '.bar button:hover{background:#EDF3EF}\n.bar button.on{background:#14543F;color:#fff;border-color:#14543F}\n'
    + '.bar .msg{font-size:12px;color:#6B7C74;margin-left:auto}\n'
    + '.sheet{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08);border-radius:4px}\n'
-   + '@media print{body{background:#fff;padding:0}.bar{display:none}.sheet{box-shadow:none}}\n'
+   + '#mailwrap{margin-top:18px}\n'
+   + '.mailhow{font-size:12.5px;line-height:1.6;color:#4A5C54;margin-bottom:8px}\n'
+   + '#mailcode{width:100%;height:190px;box-sizing:border-box;font-family:Consolas,monospace;font-size:11px;'
+   + 'line-height:1.5;color:#2B3A33;background:#fff;border:1px solid #CFD8D3;border-radius:8px;padding:10px;resize:vertical}\n'
+   + '@media print{body{background:#fff;padding:0}.bar{display:none}.sheet{box-shadow:none}#mailwrap{display:none}}\n'
    + '</style>\n</head>\n<body>\n<div class="wrap">\n'
    + '  <div class="bar">\n'
    + '    <button id="btn-edit">\u270f\ufe0f 편집</button>\n'
    + '    <button id="btn-html">\ud83d\udcbe HTML로 저장</button>\n'
    + '    <button id="btn-png">\ud83d\uddbc\ufe0f 이미지(PNG)로 저장</button>\n'
+   + '    <button id="btn-mail">\ud83d\udce7 메일 본문용 코드</button>\n'
    + '    <span class="msg" id="msg">편집을 켜고 글자를 눌러 고치세요.</span>\n'
    + '  </div>\n  <div class="sheet">\n  <div class="card" id="card">\n'
    + '    <svg class="deco deco-top" viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg">\n'
@@ -4269,7 +4355,14 @@ document.getElementById('btn-png').onclick = function () {
    + '    <svg class="deco deco-bot" viewBox="0 0 330 150" xmlns="http://www.w3.org/2000/svg">\n'
    + '      <path d="M-20 -20 A190 190 0 0 1 170 170" fill="none" stroke="#DCEEE4" stroke-width="44"/>\n'
    + '      <path d="M-20 35 A135 135 0 0 1 115 170" fill="none" stroke="#A8D8BF" stroke-width="30" opacity=".8"/>\n'
-   + '    </svg>\n  </div>\n  </div>\n</div>\n<script>' + SCRIPT + '<' + '/script>\n</body>\n</html>';
+   + '    </svg>\n  </div>\n  </div>\n'
+   + '  <div id="mailwrap" hidden>\n'
+   + '    <div class="mailhow">메일 쓰기 창의 <b>HTML 소스</b> 편집에 아래를 통째로 붙여넣으세요. '
+   + '글상자를 누르면 전체가 선택됩니다 (Ctrl+C).<br>'
+   + '메일 편집기는 <b>&lt;style&gt;을 지우므로</b> 이 코드는 꾸밈을 칸마다 직접 박아 둔 것이라, 붙여넣어도 모양이 살아 있습니다. '
+   + '장식 곡선은 빠지고 화살표는 글자(\u2197)로 바뀝니다.</div>\n'
+   + '    <textarea id="mailcode" readonly spellcheck="false"></textarea>\n'
+   + '  </div>\n</div>\n<script>' + SCRIPT + '<' + '/script>\n</body>\n</html>';
 }
 
 init();
