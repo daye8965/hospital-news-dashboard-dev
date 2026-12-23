@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 920" width="1680" height="920" font-family="'Malgun Gothic','Noto Sans KR','Apple SD Gothic Neo',sans-serif">
+<defs>
+  <style>
+    .t  { fill:#1a1a18 }
+    .m  { fill:#6b6b67 }
+    .w  { fill:#fff }
+    .h1 { font-size:31px; font-weight:700 }
+    .h2 { font-size:17px; font-weight:700 }
+    .st { font-size:16.5px; font-weight:700 }
+    .dt { font-size:14px }
+    .num{ font-size:14px; font-weight:700 }
+    .cap{ font-size:13.5px; font-weight:700 }
+    .kbd{ font-size:13px; font-weight:700 }
+  </style>
+</defs>
+
+<rect width="1680" height="920" fill="#f7f7f5"/>
+
+<!-- 머리말 -->
+<text class="t h1" x="40" y="54">📅 월간 홍보 실적 카드 — 만드는 순서</text>
+<text class="m" font-size="15" x="40" y="82">서울아산병원 홍보팀 언론Unit · 보고용 탭에서 실제 건수를 확정한 뒤, 월간 리포트 탭에서 카드를 만듭니다</text>
+<rect x="1438" y="30" width="202" height="30" rx="15" fill="#eef4fb"/>
+<text x="1539" y="50" class="cap" fill="#1a5fa8" text-anchor="middle">개발 버전 전용 탭입니다</text>
+
+<!-- ───────── 1단계 ───────── -->
+<rect x="40" y="110" width="517" height="566" rx="14" fill="#fff" stroke="#e4e4e0"/>
+<path d="M40 124a14 14 0 0 1 14-14h489a14 14 0 0 1 14 14v48H40z" fill="#1a5fa8"/>
+<text class="w h2" x="62" y="137">1단계 · 📑 서울아산병원-보고용 탭</text>
+<text class="w" font-size="13" opacity="0.85" x="62" y="161">카드에 적을 실제 건수를 여기서 정합니다</text>
+
+<circle cx="72" cy="196" r="14" fill="#eef4fb"/><text class="num" fill="#1a5fa8" x="72" y="201" text-anchor="middle">1</text>
+<text class="t st" x="98" y="201">날짜를 그달 1일 ~ 말일로</text>
+<text class="m dt" x="98" y="224">기본값이 최근 7일이라 반드시 바꿔야 합니다.</text>
+<text class="m dt" x="98" y="244">예) 2026-11-01 ~ 2026-11-30</text>
+
+<circle cx="72" cy="286" r="14" fill="#eef4fb"/><text class="num" fill="#1a5fa8" x="72" y="291" text-anchor="middle">2</text>
+<text class="t st" x="98" y="291">AI 제외 기사 숨기기 를 켭니다</text>
+<text class="m dt" x="98" y="314">월간 리포트의 숫자가 이 기준으로 세어져 있어,</text>
+<text class="m dt" x="98" y="334">켜야 두 탭의 숫자가 맞습니다.</text>
+
+<circle cx="72" cy="376" r="14" fill="#eef4fb"/><text class="num" fill="#1a5fa8" x="72" y="381" text-anchor="middle">3</text>
+<text class="t st" x="98" y="381">네 섹션을 훑으며 쓸 기사만 체크</text>
+<text class="m dt" x="98" y="404">신문 · 방송 · 온라인 · 타병원 네 묶음입니다.</text>
+<text class="m dt" x="98" y="424">섹션 머리글 체크박스로 통째 선택도 됩니다.</text>
+<text class="m dt" x="98" y="444">접어 둔 섹션의 기사도 그대로 담깁니다.</text>
+
+<circle cx="72" cy="486" r="14" fill="#eef4fb"/><text class="num" fill="#1a5fa8" x="72" y="491" text-anchor="middle">4</text>
+<text class="t st" x="98" y="491">보고용 엑셀 다운로드 로 받아 확인</text>
+<text class="m dt" x="98" y="514">요약 시트 + 병원 4곳 시트로 받아집니다.</text>
+<rect x="98" y="528" width="437" height="64" rx="8" fill="#fdf6e6" stroke="#f0d9a8"/>
+<text class="cap" fill="#6b5420" x="112" y="550">⚠️ 줄 수 ≠ 건수</text>
+<text font-size="13" fill="#6b5420" x="112" y="572">교수 한 명이 한 줄이라 줄이 더 많습니다. 건수는</text>
+<text font-size="13" fill="#6b5420" x="112" y="590">기사 수로 세세요 (비고 칸이 중복 인 줄은 빼고).</text>
+
+<text class="m" font-size="13" x="98" y="628">✓ 여기서 확정한 네 숫자를 2단계로 가져갑니다 —</text>
+<text class="m" font-size="13" x="98" y="648">   보도자료 · 온라인 기사 · 지면 기사 · 방송</text>
+
+<!-- ───────── 2단계 ───────── -->
+<rect x="581" y="110" width="517" height="566" rx="14" fill="#fff" stroke="#e4e4e0"/>
+<path d="M581 124a14 14 0 0 1 14-14h489a14 14 0 0 1 14 14v48H581z" fill="#ED7D23"/>
+<text class="w h2" x="603" y="137">2단계 · 📅 월간 리포트 탭</text>
+<text class="w" font-size="13" opacity="0.9" x="603" y="161">숫자와 후보는 자동, 고르고 다듬는 것은 사람</text>
+
+<circle cx="613" cy="196" r="14" fill="#fdf0e3"/><text class="num" fill="#ED7D23" x="613" y="201" text-anchor="middle">5</text>
+<text class="t st" x="639" y="201">대상 월 을 고릅니다</text>
+<text class="m dt" x="639" y="224">숫자 네 칸과 후보 목록이 한꺼번에 채워집니다.</text>
+<text class="m dt" x="639" y="244">↻ 다시 뽑기 를 누르면 처음 상태로 돌아갑니다.</text>
+
+<circle cx="613" cy="286" r="14" fill="#fdf0e3"/><text class="num" fill="#ED7D23" x="613" y="291" text-anchor="middle">6</text>
+<text class="t st" x="639" y="291">숫자 네 칸을 1단계 값으로 고칩니다</text>
+<text class="m dt" x="639" y="314">칸을 눌러 바로 고쳐 쓸 수 있습니다.</text>
+<text class="m dt" x="639" y="334">자동 숫자는 어림값이라 그대로 쓰면 안 됩니다.</text>
+
+<circle cx="613" cy="376" r="14" fill="#fdf0e3"/><text class="num" fill="#ED7D23" x="613" y="381" text-anchor="middle">7</text>
+<text class="t st" x="639" y="381">카드에 실을 줄을 체크합니다</text>
+<text class="m dt" x="639" y="404">기본으로 보도자료 5 · 기사 5 · 방송 2개가 켜져</text>
+<text class="m dt" x="639" y="424">있습니다. 머리글의 전체 로 한꺼번에 켜고 끄고,</text>
+<text class="m dt" x="639" y="444">날짜 글자를 눌러도 체크됩니다.</text>
+<text class="m dt" x="639" y="464">빠진 꼭지는 + 직접 추가 로 넣으세요.</text>
+
+<circle cx="613" cy="506" r="14" fill="#fdf0e3"/><text class="num" fill="#ED7D23" x="613" y="511" text-anchor="middle">8</text>
+<text class="t st" x="639" y="511">문구를 다듬고 미리보기를 봅니다</text>
+<text class="m dt" x="639" y="534">카드의 글은 기사 제목이 아니라 보직자가 읽을</text>
+<text class="m dt" x="639" y="554">말이어야 합니다. 줄 끝 × 로 지울 수 있습니다.</text>
+<rect x="639" y="570" width="437" height="38" rx="8" fill="#f7f7f5" stroke="#e4e4e0"/>
+<text class="kbd" fill="#1a1a18" x="653" y="594">🖼️ 카드 만들기 / 새로고침 → 아래에 미리보기</text>
+
+<text class="m" font-size="13" x="639" y="636">✓ 미리보기는 내려받는 파일과 글자까지 같습니다 —</text>
+<text class="m" font-size="13" x="639" y="656">   보이는 그대로가 받는 파일입니다.</text>
+
+<!-- ───────── 3단계 ───────── -->
+<rect x="1122" y="110" width="518" height="566" rx="14" fill="#fff" stroke="#e4e4e0"/>
+<path d="M1122 124a14 14 0 0 1 14-14h490a14 14 0 0 1 14 14v48h-518z" fill="#143A2C"/>
+<text class="w h2" x="1144" y="137">3단계 · ✉️ 보직자에게 보내기</text>
+<text class="w" font-size="13" opacity="0.85" x="1144" y="161">폐쇄망 PC에서 파일만 열면 그대로 뜹니다</text>
+
+<circle cx="1154" cy="196" r="14" fill="#e7efea"/><text class="num" fill="#143A2C" x="1154" y="201" text-anchor="middle">9</text>
+<text class="t st" x="1180" y="201">💾 HTML 파일 받기</text>
+<text class="m dt" x="1180" y="224">외부 파일을 하나도 쓰지 않는 단일 HTML입니다.</text>
+<text class="m dt" x="1180" y="244">15KB쯤이라 메일에 그냥 첨부하면 됩니다.</text>
+
+<circle cx="1154" cy="286" r="14" fill="#e7efea"/><text class="num" fill="#143A2C" x="1154" y="291" text-anchor="middle">10</text>
+<text class="t st" x="1180" y="291">받은 파일을 열면 안에 버튼이 넷</text>
+<text class="m dt" x="1180" y="314">대시보드 없이도 글자를 고치고 다시 저장합니다.</text>
+<rect x="1180" y="328" width="438" height="118" rx="8" fill="#f7f7f5" stroke="#e4e4e0"/>
+<text class="kbd" x="1194" y="352">✏️ 편집</text><text font-size="13" class="m" x="1268" y="352">글자를 눌러 바로 고칩니다</text>
+<text class="kbd" x="1194" y="378">💾 HTML로 저장</text><text font-size="13" class="m" x="1322" y="378">고친 내용을 다시 받기</text>
+<text class="kbd" x="1194" y="404">🖼️ 이미지(PNG)</text><text font-size="13" class="m" x="1322" y="404">메일 본문에 넣을 그림</text>
+<text class="kbd" x="1194" y="430">📧 메일 본문용 코드</text><text font-size="13" class="m" x="1348" y="430">아래 참조</text>
+
+<circle cx="1154" cy="486" r="14" fill="#e7efea"/><text class="num" fill="#143A2C" x="1154" y="491" text-anchor="middle">11</text>
+<text class="t st" x="1180" y="491">메일에 붙입니다 — 쉬운 길부터</text>
+<text class="m dt" x="1180" y="514">① 받은 HTML을 브라우저로 열고 카드만 드래그해</text>
+<text class="m dt" x="1180" y="534">   복사 → 메일 본문에 붙여넣기. 대개 이걸로 됩니다.</text>
+<text class="m dt" x="1180" y="554">② 깨지면 📧 메일 본문용 코드 를 복사해, 메일</text>
+<text class="m dt" x="1180" y="574">   편집기의 ＜/＞ HTML 에 붙여넣으세요.</text>
+<text class="m dt" x="1180" y="594">③ 본문에 PNG, 첨부에 HTML 로 보내도 됩니다.</text>
+
+<text class="m" font-size="13" x="1180" y="636">✓ 이미지 안에 링크를 심는 방식은 안 됩니다 —</text>
+<text class="m" font-size="13" x="1180" y="656">   메일 클라이언트 대부분이 이미지맵을 지웁니다.</text>
+
+<!-- ───────── 주의 ───────── -->
+<text class="t" font-size="17" font-weight="700" x="40" y="716">꼭 기억할 것 — 자동 숫자를 그대로 믿으면 안 되는 이유</text>
+
+<rect x="40" y="732" width="517" height="152" rx="12" fill="#fff5f3" stroke="#f3cfc6"/>
+<text class="cap" fill="#9c3a28" x="62" y="760">⚠️ 자동 순위를 그대로 쓰지 마세요</text>
+<text font-size="13.5" fill="#7a4134" x="62" y="786">건수로 줄을 세우면 그달의 사건·사고가 맨 위로</text>
+<text font-size="13.5" fill="#7a4134" x="62" y="808">올라옵니다. 2026-11 방송 32건은 부정 28 · 중립 4 ·</text>
+<text font-size="13.5" fill="#7a4134" x="62" y="830">긍정 0이었습니다(한학자 병보석). 그래서 후보를</text>
+<text font-size="13.5" fill="#7a4134" x="62" y="852">논조로 한 번 거르지만, 고르는 것은 사람입니다.</text>
+
+<rect x="581" y="732" width="517" height="152" rx="12" fill="#fdf6e6" stroke="#f0d9a8"/>
+<text class="cap" fill="#6b5420" x="603" y="760">⚠️ 지면·방송은 적게 잡힙니다</text>
+<text font-size="13.5" fill="#6b5420" x="603" y="786">지면은 네이버 신문 지면 보기가 유일한 출처라,</text>
+<text font-size="13.5" fill="#6b5420" x="603" y="808">네이버 기사 링크가 없는 전문지는 조회를 못 합니다.</text>
+<text font-size="13.5" fill="#6b5420" x="603" y="830">EBS 귀하신 몸 같은 교양 꼭지는 네이버 뉴스에</text>
+<text font-size="13.5" fill="#6b5420" x="603" y="852">아예 없습니다. + 직접 추가 로 넣으세요.</text>
+
+<rect x="1122" y="732" width="518" height="152" rx="12" fill="#eef4fb" stroke="#cfe0f2"/>
+<text class="cap" fill="#1a5fa8" x="1144" y="760">⚠️ 온라인은 많게 잡힙니다</text>
+<text font-size="13.5" fill="#2b5580" x="1144" y="786">대시보드는 실적 매체 목록으로 거를 뿐, 실적에</text>
+<text font-size="13.5" fill="#2b5580" x="1144" y="808">쓸 기사를 골라 주지는 않습니다. 2026-06 카드에</text>
+<text font-size="13.5" fill="#2b5580" x="1144" y="830">팀이 적으신 371건과 대시보드 564건이 그래서</text>
+<text font-size="13.5" fill="#2b5580" x="1144" y="852">벌어졌습니다. 1단계에서 확인한 수로 고치세요.</text>
+</svg>
