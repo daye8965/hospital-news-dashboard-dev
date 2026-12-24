@@ -134,6 +134,13 @@ header{background:var(--surface);border-bottom:1px solid var(--border);padding:1
 .mo-stat span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}
 .mo-stat em{font-style:normal;font-size:10px;color:#6b5420;background:#fdf6e6;border-radius:4px;padding:1px 4px;margin-left:3px}
 .mo-stat input{width:100%;font-family:var(--font);font-size:19px;font-weight:700;color:#2E7D5B;border:none;background:transparent;outline:none;padding:0}
+.mo-sub-h{margin-top:14px;font-size:12px;font-weight:700;color:var(--text)}
+.mo-sub-h em{font-style:normal;font-weight:400;color:var(--muted);font-size:11px;margin-left:6px}
+.mo-stat2{flex:1 1 190px;border-color:#D6E0E4;background:#F6F9FA}
+.mo-stat2 span{color:#5E7C8A;font-weight:600}
+.mo-stat2 .two{display:flex;gap:12px;margin-top:1px}
+.mo-stat2 .two label{flex:1 1 0;display:block;font-size:10.5px;color:var(--muted)}
+.mo-stat2 .two input{font-size:17px;color:#5E7C8A}
 .mo-picks{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
 .mo-grp{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
 .mo-grp h4{margin:0;padding:7px 12px;background:var(--bg);font-size:12.5px;font-weight:700;color:var(--text);border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center}
@@ -435,11 +442,15 @@ tbody tr.pick-tr.picked:hover{background:#dde9fa}
         <button class="mo-btn" onclick="renderMonthly()">↻ 다시 뽑기</button>
         <span class="mo-note" id="mo-note"></span>
       </div>
-      <div class="mo-warn">⚠️ 아래 네 숫자는 <b>AI가 실적에서 뺄 기사로 본 것을 제외한</b> 건수입니다.
+      <div class="mo-warn">⚠️ 아래 숫자는 <b>AI가 실적에서 뺄 기사로 본 것을 제외한</b> 건수입니다.
         대시보드가 '실적에 쓸 기사'까지 골라 주지는 못하므로 <b>어림값</b>입니다 —
         보고에 적을 숫자는 <b>📑 서울아산병원-보고용 탭에서 그달 전체 목록을 먼저 확인한 뒤</b>
         여기서 손으로 고치세요.</div>
       <div class="mo-stats" id="mo-stats"></div>
+      <div class="mo-sub-h">주요 병원 실적
+        <em>보고용 탭의 '타병원 신문·방송'에서 센 값입니다 — 지면·방송이 확정된 것만 셉니다</em></div>
+      <div class="mo-stats" id="mo-others"></div>
+      <div class="mo-warn" id="mo-othwarn" hidden></div>
       <div class="mo-picks" id="mo-picks"></div>
       <div class="mo-row1" style="margin-top:14px">
         <button class="mo-btn primary" onclick="monthlyBuild()">🖼️ 카드 만들기 / 새로고침</button>
@@ -2046,6 +2057,11 @@ function pressMatches(item) {
 let pressAssignCache = null;
 function pressAssignments(dataFrom) {
   if (pressAssignCache) return pressAssignCache;
+  // 목록이나 기사가 아직 안 왔으면 **굳히지 않는다** — 빈 Map이 캐시에 박히면 영영 안 채워진다
+  if (!pressData.length || !allData.length) return new Map();
+  // 인자 없이 불러도 되게 한다(월간 리포트 탭이 그렇게 부른다). 이게 없으면
+  // `it['날짜'] >= undefined`가 늘 false라 **0건이 캐시에 굳어** 보도자료 후보가 통째로 빈다
+  if (!dataFrom) dataFrom = allData.map(x => (x['날짜'] || '').slice(0, 10)).filter(Boolean).sort()[0] || '';
   const items = pressData.filter(it => it['날짜'] >= dataFrom);
   const hitsPer = items.map(it => pressMatches(it));
   const best = new Map();   // 기사 → {score, idx}
@@ -3951,6 +3967,15 @@ document.addEventListener('keydown', e => { if(e.key==='Escape') closeModalDirec
 // 순서를 바꿀 때는 이 목록만 고치면 화면·카드·메일이 함께 따라옵니다.
 const MO_STAT_KEYS = ['보도자료', '온라인 기사', '지면 기사', '방송', '뉴스룸 게재'];
 const MO_STAT_MANUAL = ['뉴스룸 게재'];   // 자동 집계가 없는 칸
+
+// 카드 둘째 줄의 `주요 병원 실적`. 이름은 **보직자에게 보이는 글자 그대로** 적습니다 —
+// `WEEKLY_HOSP`의 `label`과 다릅니다(거기는 실적 양식에 맞춘 `신촌세브란스병원`입니다).
+// 세는 것은 보고용 탭의 '타병원 신문·방송' 섹션이라 **지면·방송이 확정된 것만** 들어갑니다.
+const MO_OTHER_HOSP = [
+  {group:'삼성',     label:'삼성서울병원'},
+  {group:'서울대',   label:'서울대병원'},
+  {group:'세브란스', label:'세브란스병원'},
+];
 let moData = null;     // 지금 화면에 뿌려 둔 후보들
 let moHTML = '';       // 마지막으로 만든 카드 파일 내용
 
@@ -4103,8 +4128,23 @@ function moGather(ym) {
   const castAll = (out['asan-cast'] || []).length;
   const castNeg = (out['asan-cast'] || []).filter(r => (aiOf(r) || {}).t === '부정').length;
 
+  // ④ 주요 병원 실적 — 보고용 탭의 '타병원 신문·방송' 섹션을 병원·종류별로 가릅니다.
+  //    `show-unpaged`는 두 벌 모두 꺼 두므로 **지면·방송이 확정된 것만** 셉니다.
+  //    가르는 함수는 섹션과 같은 것(`isReportPrint`·`isReportCast`)이라 따로 놀지 않습니다.
+  const oth = perf['others'] || [];
+  //    **부정 기사도 함께 셉니다.** 그달에 사건·사고가 나면 그 병원 숫자가 통째로 사고
+  //    집계가 됩니다 — 2026-11 세브란스 방송 48건 중 32건이 흉기 난동이었습니다.
+  //    숫자는 그대로 두고(고르는 것은 사람입니다) 편집 화면에 경고만 띄웁니다.
+  const neg = x => (aiOf(x) || {}).t === '부정';
+  const others = MO_OTHER_HOSP.map(h => {
+    const mine = oth.filter(r => (r['병원그룹'] || '') === h.group);
+    const pr = mine.filter(isReportPrint), ca = mine.filter(isReportCast);
+    return { k: h.label, print: pr.length, cast: ca.length,
+             pneg: pr.filter(neg).length, cneg: ca.filter(neg).length };
+  });
+
   return {
-    ym, press, issues, casts, castNeg, castAll,
+    ym, press, issues, casts, castNeg, castAll, others,
     stats: {
       '보도자료':   pressData.filter(p => p['날짜'] >= a && p['날짜'] <= b).length,
       '온라인 기사': (perf['asan-online'] || []).length,
@@ -4113,6 +4153,26 @@ function moGather(ym) {
       '뉴스룸 게재': 0,                                  // 손으로 적는 칸
     }
   };
+}
+
+// 타병원 숫자에 사건·사고가 섞였을 때 짚어 줍니다. 숫자를 대신 고쳐 주지는 않습니다 —
+// 무엇을 실적으로 적을지는 사람이 정합니다(아산 쪽 `moCastHint`와 같은 생각입니다).
+// 문턱은 '부정이 3할 이상이고 5건 이상'입니다. 평소 달에는 하나도 안 걸리고
+// (9·10·12월 0건), 2026-11 세브란스만 방송 32/48·지면 17/51로 걸립니다.
+function moOtherWarn() {
+  const hit = [];
+  for (const o of (moData.others || [])) {
+    const one = (lbl, n, bad) => {
+      if (bad >= 5 && bad >= n * 0.3) hit.push(`${o.k} ${lbl} ${n}건 중 ${bad}건`);
+    };
+    one('지면', o.print, o.pneg);
+    one('방송', o.cast,  o.cneg);
+  }
+  const el = document.getElementById('mo-othwarn');
+  el.hidden = !hit.length;
+  if (hit.length) el.innerHTML = '⚠️ ' + hit.join(' · ')
+    + '이 <b>AI가 부정으로 본 기사</b>입니다. 사건·사고가 난 달은 그 병원 숫자가 홍보 실적이 아니라 '
+    + '<b>사고 집계</b>가 됩니다 — 보고용 탭에서 목록을 보고 뺄 만큼 빼서 적으세요.';
 }
 
 // 뺀 부정 건수를 안내에 적습니다 — 2026-11처럼 그달 방송 32건 중 28건이 부정(한학자 병보석)인
@@ -4190,6 +4250,14 @@ function renderMonthly() {
       + (hand ? ' title="자동으로 세지 않는 칸입니다. 뉴스룸에 올린 수를 적으세요"' : '') + '></div>';
   }).join('');
 
+  // 주요 병원 실적 — 병원마다 지면·방송 두 칸. 센 값을 채워 두되 전부 고칠 수 있습니다.
+  document.getElementById('mo-others').innerHTML = moData.others.map((o, i) =>
+      `<div class="mo-stat mo-stat2"><span>${o.k}</span><div class="two">`
+    + `<label>지면<input type="number" id="mo-o-${i}-p" value="${o.print}"></label>`
+    + `<label>방송<input type="number" id="mo-o-${i}-c" value="${o.cast}"></label>`
+    + '</div></div>').join('');
+  moOtherWarn();
+
   const grp = (key, title, hint) => `<div class="mo-grp"><h4>${title}<em>${hint}</em>
         <label class="mo-all"><input type="checkbox" id="mo-all-${key}"
           onchange="monthlyAll('${key}', this.checked)">전체</label>
@@ -4204,7 +4272,7 @@ function renderMonthly() {
 
   document.getElementById('mo-picks').innerHTML =
       grp('press',  '주요 보도자료', '그대로 써도 됩니다 — 머릿말에서 차례를 바꿀 수 있습니다')
-    + grp('issues', '보도자료 외 주요기사', 'AI가 부정 없이 긍정으로 본 이슈만 추렸습니다')
+    + grp('issues', '보도자료 외 기획기사', 'AI가 부정 없이 긍정으로 본 이슈만 추렸습니다')
     + grp('casts',  '주요 방송',     moCastHint());
 
   ['press', 'issues', 'casts'].forEach(monthlySync);
@@ -4365,12 +4433,17 @@ function monthlyBuild() {
     const el = document.getElementById('mo-n-' + i);
     return { k, v: el ? el.value : moData.stats[k] };
   });
+  const others = moData.others.map((o, i) => {
+    const pe = document.getElementById('mo-o-' + i + '-p');
+    const ce = document.getElementById('mo-o-' + i + '-c');
+    return { k: o.k, print: pe ? pe.value : o.print, cast: ce ? ce.value : o.cast };
+  });
   moHTML = monthlyCardHTML({
     ym: moData.ym,
     press: monthlyPicked('press'),
     issues: monthlyPicked('issues'),
     casts: monthlyPicked('casts'),
-    stats
+    stats, others
   });
   document.getElementById('mo-preview').srcdoc = moHTML;
 }
@@ -4408,10 +4481,17 @@ function monthlyCardHTML(o) {
     + rows(list) + '\n      <button class="addrow">+ 줄 추가</button></div>';
   const stat = s => '<div class="stat"><div class="stat-k">' + E(s.k) + '</div>'
     + '<div class="stat-v" data-edit>' + E(String(s.v)) + '<small>건</small></div></div>';
+  // 주요 병원 실적 — 한 칸에 병원 이름과 지면·방송 두 숫자. 둘 다 손으로 고칠 수 있게 둡니다.
+  const two = (lbl, v) => '<span class="h2one"><i>' + lbl + '</i>'
+    + '<b data-edit>' + E(String(v)) + '</b></span>';
+  const hstat = o => '<div class="stat"><div class="stat-k">' + E(o.k) + '</div>'
+    + '<div class="h2row">' + two('지면', o.print) + two('방송', o.cast) + '</div></div>';
 
   const CSS = `
 .card {
   --deep:#14543F; --mid:#2E7D5B; --line:#CFE3D6; --accent:#ED7D23; --ink:#143A2C; --sub:#8A8A8A;
+  /* 타병원 블록 전용 — 우리 실적(초록)과 한눈에 갈리게 회청색으로 둡니다 */
+  --oth:#5E7C8A; --oth-line:#D6E0E4; --oth-bg:#F6F9FA; --oth-sub:#8AA0A9;
   width:640px; box-sizing:border-box; position:relative; overflow:hidden;
   background:#fff; padding:34px 34px 20px;
   font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif;
@@ -4421,7 +4501,7 @@ function monthlyCardHTML(o) {
 .brand { font-size:17px; font-weight:800; color:var(--deep); letter-spacing:-0.3px; }
 /* display:table 이라 글자 폭만큼만 차지합니다 — 밑줄이 제목 길이를 그대로 따라갑니다.
    inline-block으로 하면 줄 높이만큼 아래에 빈 틈이 생깁니다 */
-.titlewrap { display:table; margin-bottom:26px; }
+.titlewrap { display:table; margin-bottom:17px; }
 .title { font-size:46px; font-weight:800; color:var(--deep); letter-spacing:-1.6px; margin:4px 0 6px; line-height:1.12; }
 .title-rule { width:100%; height:8px; border-radius:4px; background:#BFE2CE; }
 .box { position:relative; border:1.6px solid var(--line); border-radius:18px; padding:26px 20px 14px; margin-bottom:17px; }
@@ -4439,14 +4519,24 @@ a.row-text:hover { color:var(--mid); text-decoration:underline; }
 .card.edit .row-sub:empty:before { content:'진료과 교수명'; color:#C9C9C9; }
 .stats-label { display:inline-block; background:var(--deep); color:#fff; font-size:13px;
                font-weight:800; padding:5px 15px; border-radius:14px; margin-left:4px; }
-.stats { display:flex; border:1.6px solid var(--line); border-radius:18px; margin-top:-12px; padding:20px 8px 16px; }
+.stats { display:flex; border:1.6px solid var(--line); border-radius:18px; margin-top:-12px; padding:16px 8px 13px; }
+/* 둘째 줄(주요 병원 실적)은 같은 모양을 작게 줄인 것입니다 */
+.stats-label.sm { font-size:12px; padding:4px 13px; margin-top:13px; background:var(--oth); }
+.stats-sm { padding:11px 8px 10px; margin-bottom:21px;
+            border-color:var(--oth-line); background:var(--oth-bg); }
+.stats-sm .stat-k { font-size:12px; color:var(--oth); }
+.stats-sm .stat + .stat::before { background:var(--oth-line); }
+.h2row { display:flex; justify-content:center; gap:15px; margin-top:4px; }
+.h2one { display:flex; align-items:baseline; gap:4px; }
+.h2one i { font-style:normal; font-size:11px; font-weight:700; color:var(--oth-sub); }
+.h2one b { font-size:20px; font-weight:800; color:var(--oth); letter-spacing:-0.8px; }
 .stat { flex:1 1 0; text-align:center; position:relative; }
 .stat + .stat::before { content:""; position:absolute; left:0; top:6px; bottom:6px; width:1.3px; background:var(--line); }
 .stat-k { font-size:13px; font-weight:700; color:#5E7A6C; letter-spacing:-0.3px; }
 .stat-v { font-size:29px; font-weight:800; color:var(--mid); letter-spacing:-1px; margin-top:5px; }
 .stat-v small { font-size:15px; font-weight:800; margin-left:1px; }
 .foot { text-align:center; font-size:14.5px; font-weight:800; color:var(--deep); letter-spacing:-0.4px; margin-top:22px; padding-bottom:10px; }
-.card.edit .row-text, .card.edit .stat-v, .card.edit .title, .card.edit .brand, .card.edit .foot {
+.card.edit .row-text, .card.edit .stat-v, .card.edit .h2one b, .card.edit .title, .card.edit .brand, .card.edit .foot {
   outline:1.4px dashed #9BC7AE; outline-offset:3px; border-radius:4px; }
 .card.edit .rowdel { display:inline-flex; }
 .rowdel { display:none; flex:0 0 auto; width:19px; height:19px; align-items:center; justify-content:center;
@@ -4553,9 +4643,9 @@ function buildMailHTML() {
   var F = "font-family:'맑은 고딕','Malgun Gothic',AppleGothic,sans-serif";
   var T = function (x) { return mailEsc(String(x).replace(/\\s+/g, ' ').trim()); };
   var gap = '<div style="height:20px;font-size:0;line-height:0">&nbsp;</div>';
-  var pill = function (txt) {
+  var pill = function (txt, bg) {
     return '<div style="padding:0 0 6px 4px"><span style="font-size:13px;font-weight:bold;color:#ffffff;'
-         + 'background:#14543F;padding:4px 14px;border-radius:12px">' + T(txt) + '</span></div>';
+         + 'background:' + (bg || '#14543F') + ';padding:4px 14px;border-radius:12px">' + T(txt) + '</span></div>';
   };
   var h = '<table cellpadding="0" cellspacing="0" border="0" style="width:640px;border-collapse:collapse;'
         + 'background:#ffffff;' + F + ';color:#143A2C"><tr><td style="padding:28px 30px 26px">';
@@ -4567,6 +4657,39 @@ function buildMailHTML() {
   // 메일용 제목은 40px, 카드는 46px이라 잰 폭을 그만큼 줄여 적습니다
   var tw = Math.round(card.querySelector('.titlewrap').getBoundingClientRect().width * 40 / 46) || 214;
   h += '<div style="width:' + tw + 'px;height:8px;background:#BFE2CE;font-size:0;line-height:0">&nbsp;</div>';
+  // 카드와 같은 차례 — 제목 바로 아래가 월간 실적, 그 아래가 주요 병원 실적입니다
+  h += gap + pill('월간 실적');
+  h += '<table cellpadding="0" cellspacing="0" border="0" style="width:640px;border-collapse:separate;'
+     + 'border:1px solid #CFE3D6;border-radius:16px"><tr>';
+  var st = card.querySelectorAll('.stats-main .stat');
+  st.forEach(function (one, i) {
+    h += '<td align="center" style="width:' + Math.floor(100 / st.length) + '%;padding:14px 4px;'
+       + (i ? 'border-left:1px solid #CFE3D6;' : '') + '">'
+       + '<div style="font-size:13px;font-weight:bold;color:#5E7A6C">' + T(one.querySelector('.stat-k').textContent) + '</div>'
+       + '<div style="font-size:27px;font-weight:bold;color:#2E7D5B;letter-spacing:-1px;padding-top:5px">'
+       + T(one.querySelector('.stat-v').textContent) + '</div></td>';
+  });
+  h += '</tr></table>';
+  var oh = card.querySelectorAll('.stats-sm .stat');
+  if (oh.length) {
+    h += '<div style="height:13px;font-size:0;line-height:0">&nbsp;</div>' + pill('주요 병원 실적', '#5E7C8A');
+    h += '<table cellpadding="0" cellspacing="0" border="0" style="width:640px;border-collapse:separate;'
+       + 'background:#F6F9FA;border:1px solid #D6E0E4;border-radius:16px"><tr>';
+    oh.forEach(function (one, i) {
+      var cells = '';
+      one.querySelectorAll('.h2one').forEach(function (x) {
+        cells += '<span style="padding:0 6px">'
+               + '<span style="font-size:11px;font-weight:bold;color:#8AA0A9">' + T(x.querySelector('i').textContent) + '</span> '
+               + '<span style="font-size:19px;font-weight:bold;color:#5E7C8A;letter-spacing:-0.7px">'
+               + T(x.querySelector('b').textContent) + '</span></span>';
+      });
+      h += '<td align="center" style="width:' + Math.floor(100 / oh.length) + '%;padding:10px 4px;'
+         + (i ? 'border-left:1px solid #D6E0E4;' : '') + '">'
+         + '<div style="font-size:12px;font-weight:bold;color:#5E7C8A">' + T(one.querySelector('.stat-k').textContent) + '</div>'
+         + '<div style="padding-top:4px">' + cells + '</div></td>';
+    });
+    h += '</tr></table>';
+  }
   card.querySelectorAll('.box').forEach(function (bx) {
     h += gap + '<table cellpadding="0" cellspacing="0" border="0" style="width:640px;border-collapse:separate;'
        + 'border:1px solid #CFE3D6;border-radius:16px"><tr><td style="padding:14px 18px 12px">';
@@ -4588,18 +4711,6 @@ function buildMailHTML() {
     });
     h += '</td></tr></table>';
   });
-  h += gap + pill('월간 실적');
-  h += '<table cellpadding="0" cellspacing="0" border="0" style="width:640px;border-collapse:separate;'
-     + 'border:1px solid #CFE3D6;border-radius:16px"><tr>';
-  var st = card.querySelectorAll('.stat');
-  st.forEach(function (one, i) {
-    h += '<td align="center" style="width:' + Math.floor(100 / st.length) + '%;padding:16px 4px;'
-       + (i ? 'border-left:1px solid #CFE3D6;' : '') + '">'
-       + '<div style="font-size:13px;font-weight:bold;color:#5E7A6C">' + T(one.querySelector('.stat-k').textContent) + '</div>'
-       + '<div style="font-size:27px;font-weight:bold;color:#2E7D5B;letter-spacing:-1px;padding-top:5px">'
-       + T(one.querySelector('.stat-v').textContent) + '</div></td>';
-  });
-  h += '</tr></table>';
   h += '<div style="text-align:center;font-size:14px;font-weight:bold;color:#14543F;padding-top:20px">'
      + T(card.querySelector('.foot').textContent) + '</div>';
   return h + '</td></tr></table>';
@@ -4647,13 +4758,15 @@ document.getElementById('mailcode').onclick = function () { this.select(); };
    + '    <div class="titlewrap">\n'
    + '      <div class="title" data-edit>' + month + '월 홍보 실적</div>\n'
    + '      <div class="title-rule"></div>\n'
-   + '    </div>\n    '
-   + box('주요 보도자료', o.press) + '\n    '
-   + box('보도자료 외 주요기사', o.issues) + '\n    '
-   + box('주요 방송',     o.casts) + '\n'
+   + '    </div>\n'
    + '    <div class="stats-label">월간 실적</div>\n'
-   + '    <div class="stats">' + o.stats.map(stat).join('') + '</div>\n'
-   + '    <div class="foot" data-edit>서울아산병원 커뮤니케이션실</div>\n'
+   + '    <div class="stats stats-main">' + o.stats.map(stat).join('') + '</div>\n'
+   + '    <div class="stats-label sm">주요 병원 실적</div>\n'
+   + '    <div class="stats stats-sm">' + (o.others || []).map(hstat).join('') + '</div>\n    '
+   + box('주요 보도자료', o.press) + '\n    '
+   + box('보도자료 외 기획기사', o.issues) + '\n    '
+   + box('주요 방송',     o.casts) + '\n'
+   + '    <div class="foot" data-edit>서울아산병원 홍보팀</div>\n'
    + '  </div>\n  </div>\n'
    + '  <div id="mailwrap" hidden>\n'
    + '    <div class="mailhow">메일 쓰기 창의 <b>HTML 소스</b> 편집에 아래를 통째로 붙여넣으세요. '
