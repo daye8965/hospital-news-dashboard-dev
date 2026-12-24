@@ -132,6 +132,7 @@ header{background:var(--surface);border-bottom:1px solid var(--border);padding:1
 .mo-stats{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
 .mo-stat{flex:1 1 130px;border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;background:var(--bg)}
 .mo-stat span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}
+.mo-stat em{font-style:normal;font-size:10px;color:#6b5420;background:#fdf6e6;border-radius:4px;padding:1px 4px;margin-left:3px}
 .mo-stat input{width:100%;font-family:var(--font);font-size:19px;font-weight:700;color:#2E7D5B;border:none;background:transparent;outline:none;padding:0}
 .mo-picks{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
 .mo-grp{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
@@ -3941,7 +3942,11 @@ document.addEventListener('keydown', e => { if(e.key==='Escape') closeModalDirec
 // '오늘의 이슈' 1~3위도 사망 사건·기업 인수·보석 취소였습니다. 그래서 후보는
 // **AI 논조로 거른 뒤** 보여 주고, 고르는 것은 사람이 합니다.
 
-const MO_STAT_KEYS = ['보도자료', '온라인 기사', '지면 기사', '방송'];
+// `뉴스룸 게재`는 **사람이 적는 칸입니다** — 자동으로 세지 않습니다.
+// 뉴스룸에 올린 글과 시트의 보도자료는 1:1이 아니고(같은 기간 시트 69 / 뉴스룸 61),
+// 어느 쪽이 맞는지는 담당자만 압니다. 그래서 0으로 두고 손으로 고칩니다.
+const MO_STAT_KEYS = ['보도자료', '뉴스룸 게재', '온라인 기사', '지면 기사', '방송'];
+const MO_STAT_MANUAL = ['뉴스룸 게재'];   // 자동 집계가 없는 칸
 let moData = null;     // 지금 화면에 뿌려 둔 후보들
 let moHTML = '';       // 마지막으로 만든 카드 파일 내용
 
@@ -4098,6 +4103,7 @@ function moGather(ym) {
     ym, press, issues, casts, castNeg, castAll,
     stats: {
       '보도자료':   pressData.filter(p => p['날짜'] >= a && p['날짜'] <= b).length,
+      '뉴스룸 게재': 0,                                  // 손으로 적는 칸
       '온라인 기사': (perf['asan-online'] || []).length,
       '지면 기사':   (perf['asan-print']  || []).length,
       '방송':        (perf['asan-cast']   || []).length,
@@ -4171,8 +4177,14 @@ function renderMonthly() {
   const ym = sel.value;
   moData = moGather(ym);
 
-  document.getElementById('mo-stats').innerHTML = MO_STAT_KEYS.map(k =>
-    `<div class="mo-stat"><span>${k}</span><input type="number" id="mo-n-${MO_STAT_KEYS.indexOf(k)}" value="${moData.stats[k]}"></div>`).join('');
+  // 자동 집계가 없는 칸에는 `직접` 딱지를 붙입니다 — 0으로 둔 채 보내면 실적이
+  // 빠진 것처럼 보이는데, 딱지가 없으면 자동으로 센 0인 줄 압니다. 카드에는 안 나갑니다.
+  document.getElementById('mo-stats').innerHTML = MO_STAT_KEYS.map((k, i) => {
+    const hand = MO_STAT_MANUAL.includes(k);
+    return `<div class="mo-stat"><span>${k}${hand ? ' <em>직접</em>' : ''}</span>`
+      + `<input type="number" id="mo-n-${i}" value="${moData.stats[k]}"`
+      + (hand ? ' title="자동으로 세지 않는 칸입니다. 뉴스룸에 올린 수를 적으세요"' : '') + '></div>';
+  }).join('');
 
   const grp = (key, title, hint) => `<div class="mo-grp"><h4>${title}<em>${hint}</em>
         <label class="mo-all"><input type="checkbox" id="mo-all-${key}"
