@@ -136,7 +136,7 @@ header{background:var(--surface);border-bottom:1px solid var(--border);padding:1
 .mo-stat input{width:100%;font-family:var(--font);font-size:19px;font-weight:700;color:#2E7D5B;border:none;background:transparent;outline:none;padding:0}
 .mo-sub-h{margin-top:14px;font-size:12px;font-weight:700;color:var(--text)}
 .mo-sub-h em{font-style:normal;font-weight:400;color:var(--muted);font-size:11px;margin-left:6px}
-.mo-stat2{flex:1 1 190px;border-color:#D6E0E4;background:#F6F9FA}
+.mo-stat2{flex:1 1 190px;border-color:#D6E0E4}
 .mo-stat2 span{color:#5E7C8A;font-weight:600}
 .mo-stat2 .two{display:flex;gap:12px;margin-top:1px}
 .mo-stat2 .two label{flex:1 1 0;display:block;font-size:10.5px;color:var(--muted)}
@@ -4491,7 +4491,7 @@ function monthlyCardHTML(o) {
 .card {
   --deep:#14543F; --mid:#2E7D5B; --line:#CFE3D6; --accent:#ED7D23; --ink:#143A2C; --sub:#8A8A8A;
   /* 타병원 블록 전용 — 우리 실적(초록)과 한눈에 갈리게 회청색으로 둡니다 */
-  --oth:#5E7C8A; --oth-line:#D6E0E4; --oth-bg:#F6F9FA; --oth-sub:#8AA0A9;
+  --oth:#5E7C8A; --oth-line:#D6E0E4; --oth-sub:#8AA0A9;
   width:640px; box-sizing:border-box; position:relative; overflow:hidden;
   background:#fff; padding:34px 34px 20px;
   font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif;
@@ -4521,9 +4521,11 @@ a.row-text:hover { color:var(--mid); text-decoration:underline; }
                font-weight:800; padding:5px 15px; border-radius:14px; margin-left:4px; }
 .stats { display:flex; border:1.6px solid var(--line); border-radius:18px; margin-top:-12px; padding:16px 8px 13px; }
 /* 둘째 줄(주요 병원 실적)은 같은 모양을 작게 줄인 것입니다 */
-.stats-label.sm { font-size:12px; padding:4px 13px; margin-top:13px; background:var(--oth); }
-.stats-sm { padding:11px 8px 10px; margin-bottom:21px;
-            border-color:var(--oth-line); background:var(--oth-bg); }
+.stats-label.sm { font-size:12px; padding:4px 13px; margin-top:2px; background:var(--oth); }
+/* 아래로 상자가 이어지므로 상자끼리의 간격(17px)과 같게 둡니다 — 안 주면
+   첫 상자의 딱지가 이 칸 위로 13px 올라타 겹칩니다 */
+.stats-main { margin-bottom:17px; }
+.stats-sm { padding:11px 8px 10px; border-color:var(--oth-line); }
 .stats-sm .stat-k { font-size:12px; color:var(--oth); }
 .stats-sm .stat + .stat::before { background:var(--oth-line); }
 .h2row { display:flex; justify-content:center; gap:15px; margin-top:4px; }
@@ -4670,26 +4672,6 @@ function buildMailHTML() {
        + T(one.querySelector('.stat-v').textContent) + '</div></td>';
   });
   h += '</tr></table>';
-  var oh = card.querySelectorAll('.stats-sm .stat');
-  if (oh.length) {
-    h += '<div style="height:13px;font-size:0;line-height:0">&nbsp;</div>' + pill('주요 병원 실적', '#5E7C8A');
-    h += '<table cellpadding="0" cellspacing="0" border="0" style="width:640px;border-collapse:separate;'
-       + 'background:#F6F9FA;border:1px solid #D6E0E4;border-radius:16px"><tr>';
-    oh.forEach(function (one, i) {
-      var cells = '';
-      one.querySelectorAll('.h2one').forEach(function (x) {
-        cells += '<span style="padding:0 6px">'
-               + '<span style="font-size:11px;font-weight:bold;color:#8AA0A9">' + T(x.querySelector('i').textContent) + '</span> '
-               + '<span style="font-size:19px;font-weight:bold;color:#5E7C8A;letter-spacing:-0.7px">'
-               + T(x.querySelector('b').textContent) + '</span></span>';
-      });
-      h += '<td align="center" style="width:' + Math.floor(100 / oh.length) + '%;padding:10px 4px;'
-         + (i ? 'border-left:1px solid #D6E0E4;' : '') + '">'
-         + '<div style="font-size:12px;font-weight:bold;color:#5E7C8A">' + T(one.querySelector('.stat-k').textContent) + '</div>'
-         + '<div style="padding-top:4px">' + cells + '</div></td>';
-    });
-    h += '</tr></table>';
-  }
   card.querySelectorAll('.box').forEach(function (bx) {
     h += gap + '<table cellpadding="0" cellspacing="0" border="0" style="width:640px;border-collapse:separate;'
        + 'border:1px solid #CFE3D6;border-radius:16px"><tr><td style="padding:14px 18px 12px">';
@@ -4711,6 +4693,26 @@ function buildMailHTML() {
     });
     h += '</td></tr></table>';
   });
+  var oh = card.querySelectorAll('.stats-sm .stat');
+  if (oh.length) {
+    h += gap + pill('주요 병원 실적', '#5E7C8A');
+    h += '<table cellpadding="0" cellspacing="0" border="0" style="width:640px;border-collapse:separate;'
+       + 'border:1px solid #D6E0E4;border-radius:16px"><tr>';
+    oh.forEach(function (one, i) {
+      var cells = '';
+      one.querySelectorAll('.h2one').forEach(function (x) {
+        cells += '<span style="padding:0 6px">'
+               + '<span style="font-size:11px;font-weight:bold;color:#8AA0A9">' + T(x.querySelector('i').textContent) + '</span> '
+               + '<span style="font-size:19px;font-weight:bold;color:#5E7C8A;letter-spacing:-0.7px">'
+               + T(x.querySelector('b').textContent) + '</span></span>';
+      });
+      h += '<td align="center" style="width:' + Math.floor(100 / oh.length) + '%;padding:10px 4px;'
+         + (i ? 'border-left:1px solid #D6E0E4;' : '') + '">'
+         + '<div style="font-size:12px;font-weight:bold;color:#5E7C8A">' + T(one.querySelector('.stat-k').textContent) + '</div>'
+         + '<div style="padding-top:4px">' + cells + '</div></td>';
+    });
+    h += '</tr></table>';
+  }
   h += '<div style="text-align:center;font-size:14px;font-weight:bold;color:#14543F;padding-top:20px">'
      + T(card.querySelector('.foot').textContent) + '</div>';
   return h + '</td></tr></table>';
@@ -4761,11 +4763,12 @@ document.getElementById('mailcode').onclick = function () { this.select(); };
    + '    </div>\n'
    + '    <div class="stats-label">월간 실적</div>\n'
    + '    <div class="stats stats-main">' + o.stats.map(stat).join('') + '</div>\n'
-   + '    <div class="stats-label sm">주요 병원 실적</div>\n'
-   + '    <div class="stats stats-sm">' + (o.others || []).map(hstat).join('') + '</div>\n    '
+   + '    '
    + box('주요 보도자료', o.press) + '\n    '
    + box('보도자료 외 기획기사', o.issues) + '\n    '
    + box('주요 방송',     o.casts) + '\n'
+   + '    <div class="stats-label sm">주요 병원 실적</div>\n'
+   + '    <div class="stats stats-sm">' + (o.others || []).map(hstat).join('') + '</div>\n'
    + '    <div class="foot" data-edit>서울아산병원 홍보팀</div>\n'
    + '  </div>\n  </div>\n'
    + '  <div id="mailwrap" hidden>\n'
