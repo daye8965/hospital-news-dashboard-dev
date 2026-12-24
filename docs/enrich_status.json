@@ -1,5 +1,5 @@
 {
-  "실행시각": "2026-12-24 08:15",
+  "실행시각": "2026-12-24 12:18",
   "전체기사": 36082,
   "지면": {
     "대상": 76,
@@ -14,38 +14,37 @@
     "이번에바뀐행": 0
   },
   "영상": {
-    "대상": 15,
-    "요청": 9,
-    "영상": 2,
+    "대상": 14,
+    "요청": 8,
+    "영상": 1,
     "아님": 0,
-    "판정보류": 13,
-    "오류": 0,
+    "판정보류": 11,
+    "오류": 2,
     "남은대상": 13
   },
   "기자명": {
-    "대상": 958,
-    "요청": 424,
-    "채움": 2,
+    "대상": 957,
+    "요청": 31,
+    "채움": 4,
     "이름없음": 0,
-    "오류": 82,
-    "차단호스트": 9,
-    "네이버바이라인없음": 331,
+    "오류": 15,
+    "차단호스트": 10,
+    "네이버바이라인없음": 2,
     "네이버진단": {
       "url": "https://n.news.naver.com/mnews/article/421/0009362549",
-      "길이": 266885,
+      "길이": 267406,
       "title": "'조희대 탄핵 규탄' 대학생 5000명 국회 행진 예고…서울시 비상근무",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
-    "시간초과": true,
-    "남은대상": 956
+    "남은대상": 953
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 541,
-    "표시기사": 7437
+    "표시기사": 7436
   },
   "보도자료": {
     "목록": 639,
