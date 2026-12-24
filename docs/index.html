@@ -4188,7 +4188,7 @@ function renderMonthly() {
 
   document.getElementById('mo-picks').innerHTML =
       grp('press',  '주요 보도자료', '그대로 써도 됩니다 — 머릿말에서 차례를 바꿀 수 있습니다')
-    + grp('issues', '주요 기사',     'AI가 부정 없이 긍정으로 본 이슈만 추렸습니다')
+    + grp('issues', '보도자료 외 주요기사', 'AI가 부정 없이 긍정으로 본 이슈만 추렸습니다')
     + grp('casts',  '주요 방송',     moCastHint());
 
   ['press', 'issues', 'casts'].forEach(monthlySync);
@@ -4633,7 +4633,7 @@ document.getElementById('mailcode').onclick = function () { this.select(); };
    + '      <div class="title-rule"></div>\n'
    + '    </div>\n    '
    + box('주요 보도자료', o.press) + '\n    '
-   + box('주요 기사',     o.issues) + '\n    '
+   + box('보도자료 외 주요기사', o.issues) + '\n    '
    + box('주요 방송',     o.casts) + '\n'
    + '    <div class="stats-label">월간 실적</div>\n'
    + '    <div class="stats">' + o.stats.map(stat).join('') + '</div>\n'
