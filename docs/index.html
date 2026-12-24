@@ -3945,7 +3945,11 @@ document.addEventListener('keydown', e => { if(e.key==='Escape') closeModalDirec
 // `뉴스룸 게재`는 **사람이 적는 칸입니다** — 자동으로 세지 않습니다.
 // 뉴스룸에 올린 글과 시트의 보도자료는 1:1이 아니고(같은 기간 시트 69 / 뉴스룸 61),
 // 어느 쪽이 맞는지는 담당자만 압니다. 그래서 0으로 두고 손으로 고칩니다.
-const MO_STAT_KEYS = ['보도자료', '뉴스룸 게재', '온라인 기사', '지면 기사', '방송'];
+//
+// **맨 뒤에 둡니다.** 앞의 네 칸은 언론 실적인데 뉴스룸에는 사내커뮤니케이션
+// 파트가 올리는 콘텐츠도 섞여 있어, 언론Unit 실적과 같은 줄로 읽히면 안 됩니다.
+// 순서를 바꿀 때는 이 목록만 고치면 화면·카드·메일이 함께 따라옵니다.
+const MO_STAT_KEYS = ['보도자료', '온라인 기사', '지면 기사', '방송', '뉴스룸 게재'];
 const MO_STAT_MANUAL = ['뉴스룸 게재'];   // 자동 집계가 없는 칸
 let moData = null;     // 지금 화면에 뿌려 둔 후보들
 let moHTML = '';       // 마지막으로 만든 카드 파일 내용
@@ -4103,10 +4107,10 @@ function moGather(ym) {
     ym, press, issues, casts, castNeg, castAll,
     stats: {
       '보도자료':   pressData.filter(p => p['날짜'] >= a && p['날짜'] <= b).length,
-      '뉴스룸 게재': 0,                                  // 손으로 적는 칸
       '온라인 기사': (perf['asan-online'] || []).length,
       '지면 기사':   (perf['asan-print']  || []).length,
       '방송':        (perf['asan-cast']   || []).length,
+      '뉴스룸 게재': 0,                                  // 손으로 적는 칸
     }
   };
 }
