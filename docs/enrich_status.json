@@ -1,5 +1,5 @@
 {
-  "실행시각": "2026-12-25 08:06",
+  "실행시각": "2026-12-25 12:10",
   "전체기사": 36617,
   "지면": {
     "대상": 129,
@@ -15,32 +15,33 @@
     "이번에바뀐행": 0
   },
   "영상": {
-    "대상": 20,
-    "요청": 13,
-    "영상": 4,
-    "아님": 3,
-    "판정보류": 12,
-    "오류": 1,
+    "대상": 16,
+    "요청": 9,
+    "영상": 3,
+    "아님": 0,
+    "판정보류": 13,
+    "오류": 0,
     "남은대상": 13
   },
   "기자명": {
-    "대상": 988,
-    "요청": 37,
-    "채움": 5,
-    "이름없음": 1,
-    "오류": 17,
-    "차단호스트": 8,
-    "네이버바이라인없음": 1,
+    "대상": 985,
+    "요청": 387,
+    "채움": 4,
+    "이름없음": 4,
+    "오류": 81,
+    "차단호스트": 7,
+    "네이버바이라인없음": 290,
     "네이버진단": {
       "url": "https://n.news.naver.com/mnews/article/421/0009364692",
-      "길이": 251987,
+      "길이": 252272,
       "title": "김혜경 여사 \"가끔은 투정 부려도 괜찮아\"…성탄 전야 어린이환우 격려",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
-    "남은대상": 982
+    "시간초과": true,
+    "남은대상": 977
   },
   "출입기자": {
     "결과": "대조 완료",
