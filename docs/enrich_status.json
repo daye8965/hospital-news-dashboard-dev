@@ -1,13 +1,12 @@
 {
-  "실행시각": "2026-12-27 04:26",
+  "실행시각": "2026-12-27 07:04",
   "전체기사": 36819,
   "지면": {
-    "대상": 112,
-    "요청": 128,
-    "게재확인": 2,
+    "대상": 110,
+    "요청": 123,
+    "게재확인": 0,
     "미게재": 110,
-    "오류": 0,
-    "날짜어긋남": 1
+    "오류": 0
   },
   "직접지정지면": {
     "목록": 1,
@@ -15,26 +14,26 @@
     "이번에바뀐행": 0
   },
   "영상": {
-    "대상": 20,
-    "요청": 12,
-    "영상": 4,
-    "아님": 2,
+    "대상": 14,
+    "요청": 8,
+    "영상": 0,
+    "아님": 0,
     "판정보류": 14,
     "오류": 0,
     "남은대상": 14
   },
   "기자명": {
-    "대상": 1040,
-    "요청": 555,
-    "채움": 48,
-    "이름없음": 7,
-    "오류": 75,
+    "대상": 985,
+    "요청": 512,
+    "채움": 0,
+    "이름없음": 0,
+    "오류": 78,
     "차단호스트": 8,
-    "네이버바이라인없음": 417,
+    "네이버바이라인없음": 426,
     "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/296/0000109099",
-      "길이": 262685,
-      "title": "‘쉰 목소리·얼굴 부종’도 신호?⋯매년 3만 3천 명 걸리는 폐암",
+      "url": "https://n.news.naver.com/mnews/article/056/0012320701",
+      "길이": 280133,
+      "title": "밤마다 괴롭히는 이명, 잠들기 전 딱 1가지만 바꾸세요! [닥터한방]",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
