@@ -1,12 +1,13 @@
 {
-  "실행시각": "2026-12-27 11:35",
-  "전체기사": 36819,
+  "실행시각": "2026-12-28 04:50",
+  "전체기사": 36922,
   "지면": {
-    "대상": 110,
-    "요청": 123,
-    "게재확인": 0,
-    "미게재": 110,
-    "오류": 0
+    "대상": 107,
+    "요청": 129,
+    "게재확인": 5,
+    "미게재": 102,
+    "오류": 0,
+    "날짜어긋남": 5
   },
   "직접지정지면": {
     "목록": 1,
@@ -14,38 +15,37 @@
     "이번에바뀐행": 0
   },
   "영상": {
-    "대상": 14,
-    "요청": 8,
-    "영상": 0,
-    "아님": 0,
-    "판정보류": 14,
+    "대상": 25,
+    "요청": 14,
+    "영상": 5,
+    "아님": 7,
+    "판정보류": 13,
     "오류": 0,
-    "남은대상": 14
+    "남은대상": 13
   },
   "기자명": {
-    "대상": 985,
-    "요청": 398,
-    "채움": 0,
-    "이름없음": 0,
-    "오류": 84,
-    "차단호스트": 8,
-    "네이버바이라인없음": 306,
+    "대상": 1088,
+    "요청": 132,
+    "채움": 91,
+    "이름없음": 7,
+    "오류": 17,
+    "차단호스트": 10,
+    "네이버바이라인없음": 6,
     "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/056/0012320701",
-      "길이": 279724,
-      "title": "밤마다 괴롭히는 이명, 잠들기 전 딱 1가지만 바꾸세요! [닥터한방]",
+      "url": "https://n.news.naver.com/mnews/article/015/0005370181",
+      "길이": 286737,
+      "title": "미국도 일본도 앞지른 '암 성적표'…한국은 어떻게 해냈나",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
-    "시간초과": true,
-    "남은대상": 985
+    "남은대상": 990
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 542,
-    "표시기사": 7511
+    "표시기사": 7519
   },
   "보도자료": {
     "목록": 639,
