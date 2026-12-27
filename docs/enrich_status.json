@@ -1,13 +1,13 @@
 {
-  "실행시각": "2026-12-28 04:50",
+  "실행시각": "2026-12-28 07:28",
   "전체기사": 36922,
   "지면": {
-    "대상": 107,
-    "요청": 129,
-    "게재확인": 5,
-    "미게재": 102,
+    "대상": 102,
+    "요청": 124,
+    "게재확인": 1,
+    "미게재": 101,
     "오류": 0,
-    "날짜어긋남": 5
+    "날짜어긋남": 1
   },
   "직접지정지면": {
     "목록": 1,
@@ -15,37 +15,38 @@
     "이번에바뀐행": 0
   },
   "영상": {
-    "대상": 25,
-    "요청": 14,
-    "영상": 5,
-    "아님": 7,
+    "대상": 13,
+    "요청": 7,
+    "영상": 0,
+    "아님": 0,
     "판정보류": 13,
     "오류": 0,
     "남은대상": 13
   },
   "기자명": {
-    "대상": 1088,
-    "요청": 132,
-    "채움": 91,
-    "이름없음": 7,
-    "오류": 17,
-    "차단호스트": 10,
-    "네이버바이라인없음": 6,
+    "대상": 992,
+    "요청": 391,
+    "채움": 7,
+    "이름없음": 1,
+    "오류": 82,
+    "차단호스트": 7,
+    "네이버바이라인없음": 294,
     "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/015/0005370181",
-      "길이": 286737,
-      "title": "미국도 일본도 앞지른 '암 성적표'…한국은 어떻게 해냈나",
+      "url": "https://n.news.naver.com/mnews/article/422/0000940249",
+      "길이": 290685,
+      "title": "효성 조석래 회장 '살해 의혹' 추가 입건…사직 의사 2명도 내사",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
-    "남은대상": 990
+    "시간초과": true,
+    "남은대상": 984
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 542,
-    "표시기사": 7519
+    "표시기사": 7520
   },
   "보도자료": {
     "목록": 639,
