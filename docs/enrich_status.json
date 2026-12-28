@@ -1,13 +1,12 @@
 {
-  "실행시각": "2026-12-28 07:28",
+  "실행시각": "2026-12-28 11:52",
   "전체기사": 36922,
   "지면": {
-    "대상": 102,
+    "대상": 101,
     "요청": 124,
-    "게재확인": 1,
+    "게재확인": 0,
     "미게재": 101,
-    "오류": 0,
-    "날짜어긋남": 1
+    "오류": 0
   },
   "직접지정지면": {
     "목록": 1,
@@ -19,22 +18,22 @@
     "요청": 7,
     "영상": 0,
     "아님": 0,
-    "판정보류": 13,
-    "오류": 0,
+    "판정보류": 12,
+    "오류": 1,
     "남은대상": 13
   },
   "기자명": {
-    "대상": 992,
-    "요청": 391,
-    "채움": 7,
-    "이름없음": 1,
-    "오류": 82,
+    "대상": 986,
+    "요청": 384,
+    "채움": 2,
+    "이름없음": 0,
+    "오류": 79,
     "차단호스트": 7,
-    "네이버바이라인없음": 294,
+    "네이버바이라인없음": 296,
     "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/422/0000940249",
-      "길이": 290685,
-      "title": "효성 조석래 회장 '살해 의혹' 추가 입건…사직 의사 2명도 내사",
+      "url": "https://n.news.naver.com/mnews/article/421/0009366678",
+      "길이": 268095,
+      "title": "'조석래 사망 의혹' 사직 의사 2명도 내사…29일 영장심의위(종합)",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
@@ -46,7 +45,7 @@
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 542,
-    "표시기사": 7520
+    "표시기사": 7531
   },
   "보도자료": {
     "목록": 639,
