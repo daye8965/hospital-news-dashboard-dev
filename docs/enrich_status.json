@@ -1,12 +1,13 @@
 {
-  "실행시각": "2026-12-28 11:52",
-  "전체기사": 36922,
+  "실행시각": "2026-12-29 05:58",
+  "전체기사": 37132,
   "지면": {
-    "대상": 101,
+    "대상": 77,
     "요청": 124,
-    "게재확인": 0,
-    "미게재": 101,
-    "오류": 0
+    "게재확인": 10,
+    "미게재": 67,
+    "오류": 0,
+    "날짜어긋남": 3
   },
   "직접지정지면": {
     "목록": 1,
@@ -14,43 +15,43 @@
     "이번에바뀐행": 0
   },
   "영상": {
-    "대상": 13,
-    "요청": 7,
-    "영상": 0,
-    "아님": 0,
-    "판정보류": 12,
-    "오류": 1,
-    "남은대상": 13
+    "대상": 28,
+    "요청": 19,
+    "영상": 8,
+    "아님": 5,
+    "판정보류": 13,
+    "오류": 2,
+    "남은대상": 15
   },
   "기자명": {
-    "대상": 986,
-    "요청": 384,
-    "채움": 2,
-    "이름없음": 0,
-    "오류": 79,
+    "대상": 1196,
+    "요청": 470,
+    "채움": 175,
+    "이름없음": 25,
+    "오류": 56,
     "차단호스트": 7,
-    "네이버바이라인없음": 296,
+    "네이버바이라인없음": 207,
     "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/421/0009366678",
-      "길이": 268095,
-      "title": "'조석래 사망 의혹' 사직 의사 2명도 내사…29일 영장심의위(종합)",
+      "url": "https://n.news.naver.com/mnews/article/449/0000372186",
+      "길이": 288770,
+      "title": "[김종석의 리포트]골프장서 무슨 일?…영장 신청",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
     "시간초과": true,
-    "남은대상": 984
+    "남은대상": 996
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 542,
-    "표시기사": 7531
+    "표시기사": 7572
   },
   "보도자료": {
     "목록": 639,
-    "배포일없음": 12,
-    "특정매체전용": 4,
+    "배포일없음": 14,
+    "특정매체전용": 3,
     "담당열": "넣음",
     "기간": "2021-01-05 ~ 2027-01-18"
   },
