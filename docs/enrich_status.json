@@ -1,5 +1,5 @@
 {
-  "실행시각": "2026-12-29 09:13",
+  "실행시각": "2026-12-29 10:59",
   "전체기사": 37134,
   "지면": {
     "대상": 67,
@@ -14,38 +14,38 @@
     "이번에바뀐행": 0
   },
   "영상": {
-    "대상": 16,
-    "요청": 10,
-    "영상": 2,
+    "대상": 14,
+    "요청": 8,
+    "영상": 0,
     "아님": 0,
     "판정보류": 14,
     "오류": 0,
     "남은대상": 14
   },
   "기자명": {
-    "대상": 999,
-    "요청": 248,
-    "채움": 2,
-    "이름없음": 1,
-    "오류": 87,
+    "대상": 997,
+    "요청": 411,
+    "채움": 5,
+    "이름없음": 2,
+    "오류": 81,
     "차단호스트": 7,
-    "네이버바이라인없음": 151,
+    "네이버바이라인없음": 316,
     "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/449/0000372186",
-      "길이": 289443,
-      "title": "[김종석의 리포트]골프장서 무슨 일?…영장 신청",
+      "url": "https://n.news.naver.com/mnews/article/056/0012321426",
+      "길이": 292247,
+      "title": "‘조석래 회장 사망 의혹’ 의료진 추가 입건",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
     "시간초과": true,
-    "남은대상": 996
+    "남은대상": 990
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 542,
-    "표시기사": 7572
+    "표시기사": 7573
   },
   "보도자료": {
     "목록": 639,
