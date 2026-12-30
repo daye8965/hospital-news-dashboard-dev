@@ -1,12 +1,13 @@
 {
-  "실행시각": "2026-12-30 12:32",
-  "전체기사": 37507,
+  "실행시각": "2026-12-31 05:58",
+  "전체기사": 37773,
   "지면": {
-    "대상": 94,
-    "요청": 124,
-    "게재확인": 1,
-    "미게재": 93,
-    "오류": 0
+    "대상": 125,
+    "요청": 136,
+    "게재확인": 18,
+    "미게재": 107,
+    "오류": 0,
+    "날짜어긋남": 6
   },
   "직접지정지면": {
     "목록": 1,
@@ -14,38 +15,38 @@
     "이번에바뀐행": 0
   },
   "영상": {
-    "대상": 14,
-    "요청": 8,
-    "영상": 0,
-    "아님": 0,
+    "대상": 21,
+    "요청": 14,
+    "영상": 4,
+    "아님": 4,
     "판정보류": 13,
-    "오류": 1,
-    "남은대상": 14
+    "오류": 0,
+    "남은대상": 13
   },
   "기자명": {
-    "대상": 1005,
-    "요청": 307,
-    "채움": 19,
-    "이름없음": 0,
-    "오류": 80,
-    "차단호스트": 7,
-    "네이버바이라인없음": 201,
+    "대상": 1256,
+    "요청": 559,
+    "채움": 220,
+    "이름없음": 29,
+    "오류": 58,
+    "차단호스트": 8,
+    "네이버바이라인없음": 244,
     "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/421/0009371248",
-      "길이": 268394,
-      "title": "'효성 조석래 사망 의혹' 영장심의위, 영장 청구 '부적정' 판단(종합)",
+      "url": "https://n.news.naver.com/mnews/article/009/0005784896",
+      "길이": 267281,
+      "title": "[인사] 신한금융지주 / 신한은행 / iM금융지주 등",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
     "시간초과": true,
-    "남은대상": 986
+    "남은대상": 1007
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 542,
-    "표시기사": 7666
+    "표시기사": 7744
   },
   "보도자료": {
     "목록": 641,
