@@ -1,12 +1,13 @@
 {
-  "실행시각": "2027-01-01 12:49",
-  "전체기사": 37895,
+  "실행시각": "2027-01-02 05:57",
+  "전체기사": 38004,
   "지면": {
-    "대상": 112,
-    "요청": 135,
-    "게재확인": 0,
-    "미게재": 112,
-    "오류": 0
+    "대상": 110,
+    "요청": 133,
+    "게재확인": 5,
+    "미게재": 105,
+    "오류": 0,
+    "날짜어긋남": 1
   },
   "직접지정지면": {
     "목록": 1,
@@ -14,38 +15,38 @@
     "이번에바뀐행": 0
   },
   "영상": {
-    "대상": 14,
-    "요청": 8,
+    "대상": 18,
+    "요청": 11,
     "영상": 0,
-    "아님": 0,
-    "판정보류": 14,
+    "아님": 5,
+    "판정보류": 13,
     "오류": 0,
-    "남은대상": 14
+    "남은대상": 13
   },
   "기자명": {
-    "대상": 1007,
-    "요청": 427,
-    "채움": 2,
-    "이름없음": 1,
-    "오류": 80,
+    "대상": 1116,
+    "요청": 525,
+    "채움": 100,
+    "이름없음": 6,
+    "오류": 69,
     "차단호스트": 8,
-    "네이버바이라인없음": 336,
+    "네이버바이라인없음": 342,
     "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/421/0009374752",
-      "길이": 258257,
-      "title": "투석 15년 견딘 환자의 특별한 새해 인사…의료진에 손편지",
+      "url": "https://n.news.naver.com/mnews/article/056/0012324453",
+      "길이": 281054,
+      "title": "에스파 윈터, 새해 첫날 생일 맞아 2억 원 기부",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
     "시간초과": true,
-    "남은대상": 1004
+    "남은대상": 1010
   },
   "출입기자": {
     "결과": "대조 완료",
     "명단인원": 542,
-    "표시기사": 7779
+    "표시기사": 7808
   },
   "보도자료": {
     "목록": 645,
