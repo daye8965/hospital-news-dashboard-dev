@@ -1,5 +1,5 @@
 {
-  "실행시각": "2027-01-01 08:44",
+  "실행시각": "2027-01-01 12:49",
   "전체기사": 37895,
   "지면": {
     "대상": 112,
@@ -16,31 +16,31 @@
   "영상": {
     "대상": 14,
     "요청": 8,
-    "영상": 1,
+    "영상": 0,
     "아님": 0,
-    "판정보류": 13,
+    "판정보류": 14,
     "오류": 0,
-    "남은대상": 13
+    "남은대상": 14
   },
   "기자명": {
     "대상": 1007,
-    "요청": 479,
-    "채움": 3,
+    "요청": 427,
+    "채움": 2,
     "이름없음": 1,
     "오류": 80,
-    "차단호스트": 7,
-    "네이버바이라인없음": 388,
+    "차단호스트": 8,
+    "네이버바이라인없음": 336,
     "네이버진단": {
-      "url": "https://n.news.naver.com/mnews/article/421/0009374498",
-      "길이": 257180,
-      "title": "알파타우, 췌장암 치료기기 이스라엘서 세계 첫 판매 허가",
+      "url": "https://n.news.naver.com/mnews/article/421/0009374752",
+      "길이": 258257,
+      "title": "투석 15년 견딘 환자의 특별한 새해 인사…의료진에 손편지",
       "byline_s태그": false,
       "journalist태그": true,
       "journalist주변HTML": "2> </div> <div class=\"media_end_head_info nv_notrans \"> <div class=\"media_end_head_info_journalist\"> <div class=\"media_end_head_journalist_info\"> <div class=\"media_end_head_info_datestamp\"> <div class=\"media_end_head_info_datestamp_bunch_area\"> <div class=\"media_end_head_info_datestamp_group\"> <div class=\"media_end_head_info_datestamp_bunch\"> <em class=\"media_end_head_info_datestamp_term\">입력</em> <span class=\"media_end_head_info_datestamp_time _ARTICLE_DATE_TIME\" data-da",
       "jsonld_author": false
     },
     "시간초과": true,
-    "남은대상": 1003
+    "남은대상": 1004
   },
   "출입기자": {
     "결과": "대조 완료",
